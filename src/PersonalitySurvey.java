@@ -49,7 +49,7 @@ public class PersonalitySurvey {
         } else if (calculatedScore>= 50 && calculatedScore<= 69) {
             return "Thinker";
         }else {
-            return "The score is invalid.";
+            return "The bscore is invalid.";
         }
     }
 }
