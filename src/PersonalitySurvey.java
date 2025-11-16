@@ -40,17 +40,6 @@ public class PersonalitySurvey {
         System.out.println("Your personality score: "+calculatedScore);
         return calculatedScore;
     }
-    
-    public String classifyPersonality(int calculatedScore){
-        if(calculatedScore >=90 && calculatedScore<=100){
-            return "Leader";
-        } else if (calculatedScore>=70 && calculatedScore<=89) {
-            return "Balanced";
-        } else if (calculatedScore>= 50 && calculatedScore<= 69) {
-            return "Thinker";
-        }else {
-            return "The bscore is invalid.";
-        }
-    }
+
 }
 
