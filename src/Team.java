@@ -2,11 +2,21 @@ import java.util.ArrayList;
 
 public class Team {
     private String name;
+    private int teamID;
     private ArrayList<Participant> members = new ArrayList<>();
 
     public Team(String name) {
         this.name=name;
     }
+
+    public int getTeamID() {
+        return teamID;
+    }
+
+    public String getName() {
+        return name;
+    }
+
     public ArrayList<Participant> getMembers(){
         return members;
     }

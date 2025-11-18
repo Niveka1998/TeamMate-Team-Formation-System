@@ -4,12 +4,19 @@ import java.util.Scanner;
 public class Participant {
     private String name;
     private int participantId;
-    private String phoneNo;
-    private String email;
     private int skill;
     private String personalityType;
     private String role;
     private String sport;
+
+    public Participant(String name, int participantId, int skill, String personalityType, String role, String sport) {
+        this.name = name;
+        this.participantId = participantId;
+        this.skill = skill;
+        this.personalityType = personalityType;
+        this.role = role;
+        this.sport = sport;
+    }
 
     public String getName() {
         return name;
