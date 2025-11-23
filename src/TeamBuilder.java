@@ -394,7 +394,8 @@ public class TeamBuilder {
         System.out.println("Total participants: "+participants.size());
         System.out.println("Team size: "+teamSize);
         System.out.println("Total teams needed: "+totalTeamsNeeded);
-        System.out.println("Average skill: "+findAverageSkill());
+        System.out.print("Average skill: ");
+        findAverageSkill();
         System.out.println("=".repeat(60));
 
         //calculate number of threads
