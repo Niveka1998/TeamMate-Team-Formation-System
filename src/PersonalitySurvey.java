@@ -124,10 +124,8 @@ public class PersonalitySurvey {
             while (!isValid) {
                 System.out.println(QUESTIONS[i]);
                 System.out.print("Enter your answer (1-5): ");
-
                 try {
                     answer = input.nextInt();
-
                     if (answer >= 1 && answer <= 5) {
                         isValid = true;
                         totalScore += answer;
