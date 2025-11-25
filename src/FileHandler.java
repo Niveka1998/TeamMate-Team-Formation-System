@@ -130,10 +130,138 @@ public class FileHandler {
         return false;
     }
 
-//    private boolean saveFormedTeams(String filePath, List<Team> teams){
-//        if(teams.isEmpty() || teams == null){
-//            System.out.println("No teams to save!");
-//            return false;
-//        }
-//    }
+    private boolean saveFormedTeams(String filePath, List<Team> teams){
+        if(teams.isEmpty() || teams == null){
+            System.out.println("No teams to save!");
+            return false;
+        }
+        BufferedWriter bw = null; //write in chunks instead of one char at a time
+        try {
+            File file = new File(filePath); //create a File object
+            bw = new BufferedWriter(new FileWriter(file, true)); //FileWriter overwrites the content [dlt old content]. (file, true) -appends
+            bw.write("TeamID, TeamName, ParticipantID, ParticipantName, Email, Sport, Skill, Role, PersonalityScore, PersonalityType");
+            bw.newLine();// moves to next line
+            int totalParticipants = 0;
+            for(Team team : teams) {
+                for (Participant p : team.getMembers()) {
+                    bw.write(String.format("%d,%s,%s,%s,%s,%s,%d,%s,%d,%s",
+                            team.getTeamID(),
+                            escapeCsv(team.getName()),
+                            escapeCsv(p.getParticipantId()),
+                            escapeCsv(p.getName()),
+                            escapeCsv(p.getEmail()),
+                            escapeCsv(p.getSport()),
+                            p.getSkill(),
+                            escapeCsv(p.getRole()),
+                            p.getPersonalityScore(),
+                            escapeCsv(p.getPersonalityType())
+                    ));
+                    bw.newLine();
+                    totalParticipants++;
+                }
+            }
+            bw.flush(); //forces buffered data to be written to dist [BufferedWriter stores data in memory temporarily]
+            // flush() -ensures everything is actually written to file [if the program crashes, data is not lost]
+            System.out.println("\n Formed teams saved successfully to: "+file.getAbsolutePath()); //gets full path
+            System.out.println("Teams: "+teams.size()+ " |Participants: "+totalParticipants);
+            return true;
+        }catch (IOException ex){
+            System.err.println("Error writing to file: "+ex.getMessage());
+            ex.printStackTrace();
+            return false;
+        }finally{
+            if(bw != null){
+                try{ //closing can throw IOException
+                    bw.close();
+                }catch (IOException ex){
+                    System.err.println("Error closing file: "+ex.getMessage());
+                }
+            }
+        }
+    }
+    private String escapeCsv(String field){
+        if(field == null){
+            return "";
+        }
+        if(field.contains(",") || field.contains("\"") || field.contains("\n")){
+            return "\"" +field.replace("\"", "\"\"")+"\"";
+        }
+        return field;
+    }
+
+    private boolean saveTeamSummary(String filePath, List<Team> teams){
+        if(teams == null || teams.isEmpty()){
+            System.out.println("No teams to save summary.");
+            return false;
+        }
+        BufferedWriter bw = null;
+        try {
+            File file = new File(filePath);
+            bw = new BufferedWriter(new FileWriter(file));
+            bw.write("=".repeat(60));
+            bw.newLine();
+            bw.write("TEAM FORMATION SUMMARY");
+            bw.newLine();
+            bw.write("Generated: "+new java.util.Date());
+            bw.newLine();
+            bw.write("=".repeat(60));
+            bw.newLine();
+            bw.newLine();
+
+            for(Team team: teams){
+                bw.write("=".repeat(60));
+                bw.newLine();
+                bw.write("Team: "+team.getName()+" (ID: "+team.getTeamID()+")");
+                bw.newLine();
+                bw.write("Members: "+team.getMemberCount());
+                bw.newLine();
+                bw.write("Average skill: "+String.format("%.2f", team.getAverageSkill()));
+                bw.newLine();
+                bw.write("Leaders: "+team.countPersonality("Leader"));
+                bw.newLine();
+                bw.write("Thinkers: "+team.countPersonality("Thinker"));
+                bw.newLine();
+                bw.write("Balanced: "+team.countPersonality("Balanced"));
+                bw.newLine();
+                bw.newLine();
+
+                bw.write("Sport Distribution: " + team.getSportDistribution());
+                bw.newLine();
+                bw.write("Role Distribution:  " + team.getRoleDistribution());
+                bw.newLine();
+                bw.write("Personality Mix:    " + team.getPersonalityDistribution());
+                bw.newLine();
+                bw.newLine();
+
+                bw.write("Team Members:");
+                bw.newLine();
+                for (Participant p : team.getMembers()) {
+                    bw.write(String.format("  • %-20s | %-10s | %-12s | %-15s | Skill: %d",
+                            p.getName(),
+                            p.getPersonalityType(),
+                            p.getSport(),
+                            p.getRole(),
+                            p.getSkill()));
+                    bw.newLine();
+                }
+
+                bw.newLine();
+            }
+            bw.write("=".repeat(60));
+            bw.flush();
+            System.out.println("Team summary saved to: "+file.getAbsolutePath());
+            return true;
+        }catch (IOException ex){
+            System.err.println("Error writing summary file: "+ex.getMessage());
+            return false;
+        }finally{
+            if(bw != null){
+                try{
+                    bw.close();
+                }catch (IOException ex){
+                    System.err.println("Error closing file: "+ex.getMessage());
+                }
+            }
+        }
+    }
 }
