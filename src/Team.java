@@ -79,37 +79,6 @@ public class Team {
         return true;
     }
 
-    //counting methods
-    public int countPersonality(String personality){
-        int count = 0;
-        for(Participant p : members){
-            if(p.getPersonalityType().equalsIgnoreCase(personality)){
-                count++;
-            }
-        }
-        return count;
-    }
-
-    public int countRole(String role){
-        int count = 0;
-        for(Participant p :members){
-            if(p.getRole().equalsIgnoreCase(role)){
-                count++;
-            }
-        }
-        return count;
-    }
-
-    public int countSport(String sport){
-        int count = 0;
-        for(Participant p :members){
-            if(p.getSport().equalsIgnoreCase(sport)){
-                count++;
-            }
-        }
-        return count;
-    }
-
     //get unique feature counts
     public int getUniqueRoleCount(){
         HashSet<String> uniqueRoles = new HashSet<>(); //a collection that automatically removes duplicates.
