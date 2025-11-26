@@ -11,6 +11,9 @@ public class Participant {
     private int personalityScore;
     private String personalityType;
 
+    public Participant() {
+    }
+
     public Participant(String participantId, String name, String email, String sport,
                        int skill, String role, int personalityScore, String personalityType) {
         this.participantId = participantId;
@@ -178,15 +181,4 @@ public class Participant {
         );
     }
 
-    public void displayInfo() {
-        System.out.println("\n========== PARTICIPANT INFORMATION ==========");
-        System.out.println("ID:              " + participantId);
-        System.out.println("Name:            " + name);
-        System.out.println("Email:           " + email);
-        System.out.println("Sport:           " + sport);
-        System.out.println("Skill Level:     " + skill);
-        System.out.println("Role:            " + role);
-        System.out.println("Personality:     " + personalityScore + " (" + personalityType + ")");
-        System.out.println("============================================\n");
-    }
 }

@@ -130,7 +130,7 @@ public class FileHandler {
         return false;
     }
 
-    private boolean saveFormedTeams(String filePath, List<Team> teams){
+    public static boolean saveFormedTeams(String filePath, List<Team> teams){
         if(teams.isEmpty() || teams == null){
             System.out.println("No teams to save!");
             return false;
@@ -179,7 +179,7 @@ public class FileHandler {
             }
         }
     }
-    private String escapeCsv(String field){
+    private static String escapeCsv(String field){
         if(field == null){
             return "";
         }
@@ -189,7 +189,7 @@ public class FileHandler {
         return field;
     }
 
-    private boolean saveTeamSummary(String filePath, List<Team> teams){
+    public boolean saveTeamSummary(String filePath, List<Team> teams){
         if(teams == null || teams.isEmpty()){
             System.out.println("No teams to save summary.");
             return false;
@@ -217,11 +217,7 @@ public class FileHandler {
                 bw.newLine();
                 bw.write("Average skill: "+String.format("%.2f", team.getAverageSkill()));
                 bw.newLine();
-                bw.write("Leaders: "+team.countPersonality("Leader"));
-                bw.newLine();
-                bw.write("Thinkers: "+team.countPersonality("Thinker"));
-                bw.newLine();
-                bw.write("Balanced: "+team.countPersonality("Balanced"));
+                bw.write("Balanced: "+team.getBalancedScore());
                 bw.newLine();
                 bw.newLine();
 

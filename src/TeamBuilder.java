@@ -115,6 +115,7 @@ public class TeamBuilder {
             }
         }
         avgSkill = sum/participants.size();
+        System.out.println(avgSkill);
     }
 
     private Team formSingleTeam(int teamNumber){
