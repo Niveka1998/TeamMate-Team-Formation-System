@@ -261,5 +261,46 @@ public class FileHandler {
         }
     }
 
+    public static boolean saveParticipant(String filePath, List<Participant> participants){
+        if(participants==null || participants.isEmpty()){
+            System.out.println("No participants to save.");
+            return false;
+        }
+        BufferedWriter bw = null;
+        try{
+            File file = new File(filePath);
+            bw = new BufferedWriter(new FileWriter(file));
+            bw.write("ParticipantID,Name,Email,Sport,Skill,Role,PersonalityScore,PersonalityType");
+            bw.newLine();
+            for(Participant p : participants){
+                bw.write(String.format("%s,%s,%s,%s,%d,%s,%d,%s",
+                        escapeCsv(p.getParticipantId()),
+                        escapeCsv(p.getName()),
+                        escapeCsv(p.getEmail()),
+                        escapeCsv(p.getSport()),
+                        p.getSkill(),
+                        escapeCsv(p.getRole()),
+                        p.getPersonalityScore(),
+                        escapeCsv(p.getPersonalityType())));
+                bw.newLine();
+            }
+            bw.flush();
+            System.out.println("Participants saved successfully to: "+file.getAbsolutePath());
+            System.out.println("Total saved: "+participants.size()+" participants");
+            return true;
+        }catch (IOException ex){
+            System.err.println("Error writing to file: "+ex.getMessage());
+            ex.printStackTrace();
+            return false;
+        }finally{
+            if(bw !=null){
+                try{
+                    bw.close();
+                }catch (IOException ex){
+                    System.err.println("Error closing file: "+ex.getMessage());
+                }
+            }
+        }
+    }
 
 }

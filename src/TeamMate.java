@@ -6,15 +6,33 @@ import java.util.Scanner;
 public class TeamMate {
 
     public static void main(String[] args) {
-        simpleExample();
-        //csvExample();
+        Scanner sc = new Scanner(System.in);
+        System.out.println("=== WELCOME TO TEAMMATE :team formation system");
+        System.out.println("Choose a way to get participants.");
+        System.out.println("1. Enter participants manually");
+        System.out.println("2. Load from a CSV file");
+        System.out.print("Select an option: ");
+        while (true) {
+            int option = sc.nextInt();
+            if (option == 1) {
+                simpleExample();
+            } else if (option == 2) {
+                csvExample();
+            } else {
+                System.out.println("Invalid option. Please select again.");
+                continue;
+            }
+            break;
+        }
+
     }
 
     public static void simpleExample(){
+        Scanner sc = new Scanner(System.in);
         List<Participant> participants = new ArrayList<>();
         PersonalitySurvey personalitySurvey = new PersonalitySurvey();
         PersonalityClassifier classifier = new PersonalityClassifier();
-        Scanner sc = new Scanner(System.in);
+
         boolean addMore = true;
         int participantCount = 0;
 
