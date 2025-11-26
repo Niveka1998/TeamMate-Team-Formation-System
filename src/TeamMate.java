@@ -41,8 +41,6 @@ public class TeamMate {
                     }
                 }
 
-
-
                 System.out.print("Enter your name: ");
                 String name = sc.nextLine();
 
@@ -177,6 +175,15 @@ public class TeamMate {
             }
         } else {
             System.out.println("\n No teams were formed. Check team formation requirements.");
+        }
+        System.out.println("Do you want to save teams summary in to a file? (y/n): ");
+        String respose = sc.nextLine().trim().toLowerCase();
+        if(respose.equals("y") || respose.equals("yes")){
+            System.out.println("Enter a file path to save the teams summary: ");
+            String filePath = sc.nextLine();
+            FileHandler.saveTeamSummary(filePath,formedTeams);
+        }else {
+            System.out.println("Existing...");
         }
     }
 

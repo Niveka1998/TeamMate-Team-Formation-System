@@ -189,7 +189,7 @@ public class FileHandler {
         return field;
     }
 
-    public boolean saveTeamSummary(String filePath, List<Team> teams){
+    public static boolean saveTeamSummary(String filePath, List<Team> teams){
         if(teams == null || teams.isEmpty()){
             System.out.println("No teams to save summary.");
             return false;
@@ -260,4 +260,6 @@ public class FileHandler {
             }
         }
     }
+
+
 }
