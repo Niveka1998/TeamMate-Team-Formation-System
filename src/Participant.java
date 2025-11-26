@@ -11,9 +11,6 @@ public class Participant {
     private int personalityScore;
     private String personalityType;
 
-    public Participant() {
-    }
-
     public Participant(String participantId, String name, String email, String sport,
                        int skill, String role, int personalityScore, String personalityType) {
         this.participantId = participantId;
@@ -68,38 +65,6 @@ public class Participant {
 
     public String getPersonalityType() {
         return personalityType;
-    }
-
-    public void setParticipantId(String participantId) {
-        this.participantId = participantId;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public void setSport(String sport) {
-        this.sport = sport;
-    }
-
-    public void setSkill(int skill) {
-        this.skill = skill;
-    }
-
-    public void setRole(String role) {
-        this.role = role;
-    }
-
-    public void setPersonalityScore(int personalityScore) {
-        this.personalityScore = personalityScore;
-    }
-
-    public void setPersonalityType(String personalityType) {
-        this.personalityType = personalityType;
     }
 
     public void chooseSport() {

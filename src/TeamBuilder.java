@@ -102,7 +102,6 @@ public class TeamBuilder {
         return new ArrayList<>(formedTeams);
     }
 
-
     private void findAverageSkill(){
         if(participants.isEmpty()){
             avgSkill = 0.0;
@@ -185,6 +184,7 @@ public class TeamBuilder {
             return null;
         }
     }
+
     private Participant selectBestMatch(List<Participant> currentTeam, String preferredPersonality){
         List<Participant> members = new ArrayList<>(participants); //creating a copy of Participant list [don't want to modify the original list]
         members.removeAll(currentTeam); //can't select someone twice
@@ -206,6 +206,7 @@ public class TeamBuilder {
         }
         return null;
     }
+
     private boolean meetRequirements(Participant member, List<Participant> currentTeam){
         //check the same game count. [max = 2]
         long sameGameCount = currentTeam.stream()
@@ -237,6 +238,7 @@ public class TeamBuilder {
         }
         return true;
     }
+
     private Participant selectByPersonality(String personalityType, List<Participant> selected){
         //filter members
         List<Participant> members = participants.stream() //convert the list into a stream [sequence]

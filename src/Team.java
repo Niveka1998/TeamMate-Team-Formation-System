@@ -20,6 +20,7 @@ public class Team {
         this.members = new ArrayList<>();
         this.maxSize = Integer.MAX_VALUE;
     }
+
     public Team(int teamID, String name) {
 
         synchronized (counterLock){
@@ -56,22 +57,6 @@ public class Team {
 
     public ArrayList<Participant> getMembers() {
         return members;
-    }
-
-    public int getMaxSize() {
-        return maxSize;
-    }
-
-    public int getTeamCounter() {
-        return members.size();
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public void setMaxSize(int maxSize) {
-        this.maxSize = maxSize;
     }
 
     public boolean addMember(Participant p){
