@@ -28,6 +28,7 @@ public class TeamMate {
     }
 
     public static void simpleExample(){
+        System.out.println("=== Registering participants manually ===\n");
         Scanner sc = new Scanner(System.in);
         List<Participant> participants = new ArrayList<>();
         PersonalitySurvey personalitySurvey = new PersonalitySurvey();
@@ -41,6 +42,7 @@ public class TeamMate {
                 participantCount++;
                 System.out.println("\n--- Registering Participant #" + participantCount + " ---");
 
+                //validation ID [duplicates check]
                 String id;
                 while (true){
                     System.out.print("Enter your ID: ");
@@ -75,6 +77,7 @@ public class TeamMate {
                     break;
                 }
 
+                //validating skill
                 int skill;
                 while (true){
                     System.out.print("Enter your skill level (1-10): ");
@@ -112,7 +115,7 @@ public class TeamMate {
                 participants.add(p);
                 System.out.print("\n Add another participant? (y/n) : ");
                 String response = sc.nextLine().trim().toLowerCase();
-                //sc.nextLine();
+
                 if(!response.equals("y")&& !response.equals("yes")){
                     addMore = false;
                 }
@@ -122,14 +125,25 @@ public class TeamMate {
                 participantCount--;
             }
         }
+
+        //save registered participants to a file
+        System.out.println("Do you want to save registered participants in a file? (y/n): ");
+        String participantChoice = sc.nextLine().trim().toLowerCase();
+        if(participantChoice.equals("y") || participantChoice.equals("yes")){
+            System.out.println("Enter a file path to save registered participants: ");
+            String filePath = sc.nextLine();
+            FileHandler.saveParticipant(filePath,participants);
+        }
         if(participants.isEmpty()){
             System.out.println("\n no participants registered. Exiting...");
             return;
         }
+
         System.out.println("\n"+"=".repeat(60));
         System.out.println("Total participants created " + participants.size());
         int teamSize = 0;
         boolean validTeamSize = false;
+        //validating team size
         while (!validTeamSize){
             System.out.println("\nEnter the team size (3-10): ");
             try{
@@ -174,6 +188,7 @@ public class TeamMate {
         TeamBuilder teamBuilder = new TeamBuilder(participants, teamSize);
         List<Team> formedTeams = teamBuilder.buildTeams();
 
+        //save teams to a file
         if (!formedTeams.isEmpty()) {
             System.out.println("\n Success! Formed " + formedTeams.size() + " team(s)\n");
             displayTeamDetails(formedTeams);
@@ -194,9 +209,10 @@ public class TeamMate {
         } else {
             System.out.println("\n No teams were formed. Check team formation requirements.");
         }
+        //save team summary to a file
         System.out.println("Do you want to save teams summary in to a file? (y/n): ");
-        String respose = sc.nextLine().trim().toLowerCase();
-        if(respose.equals("y") || respose.equals("yes")){
+        String response = sc.nextLine().trim().toLowerCase();
+        if(response.equals("y") || response.equals("yes")){
             System.out.println("Enter a file path to save the teams summary: ");
             String filePath = sc.nextLine();
             FileHandler.saveTeamSummary(filePath,formedTeams);
@@ -205,45 +221,74 @@ public class TeamMate {
         }
     }
 
-    public static void csvExample() {
-        System.out.println("\n" + "=".repeat(60));
-        System.out.println("EXAMPLE 2: LOAD FROM CSV");
-        System.out.println("=".repeat(60));
-
-        // Step 1: Use FileHandler to load participants from CSV
+    public static void csvExample(){
+        Scanner sc = new Scanner(System.in);
+        System.out.println("=== Loading participants from a CSV file ===\n");
+        System.out.print("Enter a file path to load participants: ");
+        String filePath = sc.nextLine();
         FileHandler fileHandler = new FileHandler();
-        List<Participant> participants = fileHandler.loadCsv("C:/Users/User/Downloads/Starter pack2/Starter pack/participants_sample.csv");
+        List<Participant> participants = fileHandler.loadCsv(filePath);
 
         if (participants.isEmpty()) {
-            System.out.println("✗ No participants loaded from CSV!");
+            System.out.println("No participants loaded from CSV!");
             return;
         }
 
-        System.out.println("✓ Loaded " + participants.size() + " participants from CSV\n");
+        System.out.println("Loaded " + participants.size() + " participants from CSV\n");
 
-        // Step 2: Specify team size
-        Scanner scanner = new Scanner(System.in);
-        System.out.print("Enter desired team size (3-10): ");
-        int teamSize = scanner.nextInt();
-
-        // Validate team size
-        if (teamSize < 3 || teamSize > 10) {
-            System.out.println("✗ Invalid team size! Must be between 3 and 10.");
-            return;
+        int teamSize = 0;
+        boolean validTeamSize = false;
+        //validating team size
+        while (!validTeamSize){
+            System.out.println("\nEnter the team size (3-10): ");
+            try{
+                teamSize = sc.nextInt();
+                sc.nextLine();
+                if(teamSize>=3 && teamSize <=10){
+                    validTeamSize = true;
+                }else {
+                    System.out.println("Team size must be between 3 and 10!");
+                }
+            }catch (InputMismatchException ex){
+                System.out.println("Enter a valid number!");
+                sc.nextLine();
+            }
         }
 
-        // Step 3: Create TeamBuilder and form teams
         TeamBuilder teamBuilder = new TeamBuilder(participants, teamSize);
         List<Team> formedTeams = teamBuilder.buildTeams();
 
-        // Step 4: Display results
+        //save teams to a file
         if (!formedTeams.isEmpty()) {
-            System.out.println("\n✓ Successfully formed " + formedTeams.size() + " team(s)!\n");
+            System.out.println("\n Success! Formed " + formedTeams.size() + " team(s)\n");
             displayTeamDetails(formedTeams);
+            System.out.println("\nWould you like to save teams to a file? (y/n): ");
+            String response = sc.nextLine().trim().toLowerCase();
+            if(response.equals("y") || response.equals("yes")){
+                System.out.println("Enter the file path to save: ");
+                String teamFilePath = sc.nextLine();
+                FileHandler.saveFormedTeams(teamFilePath,formedTeams);
+            }else {
+                System.out.println("\n✗ No teams were formed.");
+                System.out.println("This could happen if:");
+                System.out.println("  • Not enough Leaders available (need 1 per team)");
+                System.out.println("  • Not enough Thinkers available (need 1-2 per team)");
+                System.out.println("  • Cannot meet role diversity requirements (need 3+ different roles)");
+                System.out.println("  • Cannot balance skills properly");
+            }
+        } else {
+            System.out.println("\n No teams were formed. Check team formation requirements.");
         }
-
-        fileHandler.saveFormedTeams("formed_teams4.csv",formedTeams);
-        fileHandler.saveTeamSummary("team_summary.csv",formedTeams);
+        //save team summary to a file
+        System.out.println("Do you want to save teams summary in to a file? (y/n): ");
+        String response = sc.nextLine().trim().toLowerCase();
+        if(response.equals("y") || response.equals("yes")){
+            System.out.println("Enter a file path to save the teams summary: ");
+            String summaryFilePath = sc.nextLine();
+            FileHandler.saveTeamSummary(summaryFilePath,formedTeams);
+        }else {
+            System.out.println("Existing...");
+        }
     }
 
     private static void displayTeamDetails(List<Team> teams) {
