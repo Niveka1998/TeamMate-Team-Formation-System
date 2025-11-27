@@ -1,9 +1,15 @@
+package model;
+
+import util.AppLogger;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Map;
+import java.util.logging.Logger;
 
 public class Team {
+
+    private static final Logger logger = AppLogger.getLogger(Team.class);
     private static int teamCounter = 0; //static - All objects share
     private static final Object counterLock = new Object(); // lock object
 
@@ -61,20 +67,24 @@ public class Team {
 
     public boolean addMember(Participant p){
         if(p == null){
+            logger.warning("Attempted to add null participant to " + name);
             System.out.println("Participant is null.Cannot add to the list");
             return false;
         }
 
         if(members.contains(p)){
+            logger.warning("Duplicate participant: " + p.getName() + " already in " + name);
             System.out.println("Participant "+p.getName()+" already exists.");
             return false;
         }
 
         if(members.size() >=maxSize){
+            logger.warning("Team " + name + " is full (max: " + maxSize + ")");
             System.out.println("Team is full (max size: "+maxSize+")");
             return false;
         }
         members.add(p);
+        logger.fine("Added " + p.getName() + " to " + name + " (" + members.size() + "/" + maxSize + ")");
         System.out.println(p.getName()+" added successfully to "+name);
         return true;
     }

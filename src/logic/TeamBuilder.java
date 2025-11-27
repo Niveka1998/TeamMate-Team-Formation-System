@@ -1,9 +1,16 @@
+package logic;
+
+import model.Participant;
+import model.Team;
+import util.AppLogger;
+
 import java.util.*;
 import java.util.concurrent.*; //for ExecutorService, Callable, Future
 import java.util.stream.Collectors; //for stream operations
-
+import java.util.logging.*;
 public class TeamBuilder {
     //Attributes
+    private static final Logger logger = AppLogger.getLogger(TeamBuilder.class);
     private List<Participant> participants;
     private List<Team> formedTeams;
     private int teamSize;
@@ -22,11 +29,14 @@ public class TeamBuilder {
 
     //to build teams concurrently
     public List<Team> buildTeams(){
+        logger.info("Starting team formation process");
         if(participants.isEmpty()){
+            logger.warning("No participants available to build teams");
             System.out.println("There are no participants to build teams!");
             return formedTeams;
         }
         if(participants.size() < teamSize){
+            logger.warning("Not enough participants to form a team. Need: " + teamSize + ", Have: " + participants.size());
             System.out.println("Participants are not enough to make a team!");
         }
         findAverageSkill();
@@ -42,6 +52,7 @@ public class TeamBuilder {
 
         //calculate number of threads
         int numOfThreads = Math.min(totalTeamsNeeded, Runtime.getRuntime().availableProcessors());
+        logger.info("Using " + numOfThreads + " threads for parallel processing");
         //Runtime.getRuntime - gets info about this computer
         //.availableProcessors() - how many CPU cores
         //Math.min - takes the smaller of totalTeamsNeeded and CPU cores amount.
@@ -63,6 +74,7 @@ public class TeamBuilder {
             Future<Team> future = executorService.submit(new Callable<Team>(){ //Callable<Team> - create an anonymous inner class
                 @Override
                 public Team call(){
+                    logger.fine("Thread " + Thread.currentThread().getName() + " is forming Team " + teamNumber);
                     System.out.println("Thread "+Thread.currentThread().getName()+" is forming team "+teamNumber);
                     return formSingleTeam(teamNumber);
                 }
@@ -75,12 +87,15 @@ public class TeamBuilder {
                 Team team = future.get(); // waits for the thread to finish and returns the result [Team object].
                 if(team != null && team.getMemberCount() == teamSize){
                     formedTeams.add(team);
+                    logger.info("Successfully created: " + team.getName() + " with " + team.getMemberCount() + " members");
                     System.out.println("Successfully created: "+team.getName()+" [by thread "+Thread.currentThread().getName()+"]");
                 }
             }catch (InterruptedException ex){ //when a thread is waiting and gets interrupted by another thread
+                logger.severe("Thread was interrupted: " + ex.getMessage());
                 System.err.println("Threads was interrupted: "+ex.getMessage());
                 Thread.currentThread().interrupt();
             }catch (ExecutionException ex){ //when the thread's task threw an exception
+                logger.severe("Error during team formation: " + ex.getCause().getMessage());
                 System.err.println("Error during team formation: "+ex.getMessage());
                 ex.printStackTrace();
             }
@@ -92,12 +107,17 @@ public class TeamBuilder {
             if(!executorService.awaitTermination(60, TimeUnit.SECONDS)){ //waits for 60 seconds for all threads to finish. return true or false according to finish statement
                 executorService.shutdownNow(); //forcefully stops all running threads [interrupt them]
                 System.out.println("Forced shutdown of thread pool!");
+                logger.warning("Forced shutdown of thread pool after timeout");
+            }else {
+                logger.fine("Thread pool shutdown successfully !");
             }
         }catch (InterruptedException ex){ //If awaitTermination() is interrupted while waiting
             executorService.shutdownNow();
+            logger.severe("Thread pool shutdown interrupted");
             Thread.currentThread().interrupt();
         }
 
+        logger.info("Team formation completed. Formed " + formedTeams.size() + " teams");
         System.out.println("\n Team formation completed. Formed "+formedTeams.size()+ " teams\n");
         return new ArrayList<>(formedTeams);
     }
@@ -326,5 +346,7 @@ public class TeamBuilder {
 
         return true;
     }
+
+    // util - file handing, model
 
 }

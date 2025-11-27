@@ -1,4 +1,10 @@
+package personalityClassify;
+
+import util.AppLogger;
+import java.util.logging.Logger;
+
 public class PersonalityClassifier {
+    private static final Logger logger = AppLogger.getLogger(PersonalityClassifier.class);
 
     // Personality type constants
     public static final String LEADER = "Leader";
@@ -6,22 +12,26 @@ public class PersonalityClassifier {
     public static final String THINKER = "Thinker";
 
     public String classifyPersonality(int score) {
-
+        logger.fine("Classifying personality for score: " + score);
         if (score < 20 || score > 100) {
+            logger.warning("Invalid personality score attempted: " + score);
             throw new IllegalArgumentException(
                     "Invalid personality score: " + score + ". Score must be between 20 and 100."
             );
         }
-
+        String result;
         if (score >= 90 && score <= 100) {
-            return LEADER;
+            result = LEADER;
         } else if (score >= 70 && score <= 89) {
-            return BALANCED;
+            result = BALANCED;
         } else if (score >= 50 && score <= 69) {
-            return THINKER;
+            result = THINKER;
         } else {
-            return THINKER;
+            result = THINKER;
         }
+        logger.info("Personality classified: " + result + " (score: " + score + ")");
+        return result;
+
     }
 }
 

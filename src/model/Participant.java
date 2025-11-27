@@ -1,7 +1,13 @@
+package model;
+
+import util.AppLogger;
+
 import java.util.InputMismatchException;
 import java.util.Scanner;
+import java.util.logging.Logger;
 
 public class Participant {
+    private static final Logger logger = AppLogger.getLogger(Participant.class);
     private String participantId;
     private String name;
     private String email;
@@ -86,15 +92,18 @@ public class Participant {
                 if (selectedSport >= 1 && selectedSport <= sports.length) {
                     isValid = true;
                 } else {
+                    logger.fine("Invalid sport selection: " + selectedSport);
                     System.out.println("Please enter a number between 1 and " + sports.length);
                 }
             } catch (InputMismatchException ex) {
+                logger.fine("Non-numeric sport input");
                 System.out.println("Invalid input. Please enter an integer number.");
                 input.next();
             }
         }
 
         this.sport = sports[selectedSport - 1];
+        logger.fine("Sport selected: " + this.sport + " for participant: " + this.name);
         System.out.println("✓ Sport selected: " + this.sport);
     }
 
@@ -126,15 +135,18 @@ public class Participant {
                 if (selectedRole >= 1 && selectedRole <= roleNames.length) {
                     isValid = true;
                 } else {
+                    logger.fine("Invalid role selection: " + selectedRole);
                     System.out.println("Please enter a number between 1 and " + roleNames.length);
                 }
             } catch (InputMismatchException ex) {
+                logger.fine("Non-numeric role input");
                 System.out.println("Invalid input. Please enter an integer number.");
                 input.next();
             }
         }
 
         this.role = roleNames[selectedRole - 1];
+        logger.fine("Role selected: " + this.role + " for participant: " + this.name);
         System.out.println("✓ Role selected: " + this.role);
     }
 

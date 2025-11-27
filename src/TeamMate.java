@@ -1,11 +1,27 @@
+import model.Participant;
+import model.Team;
+import logic.TeamBuilder;
+import personalityClassify.PersonalityClassifier;
+import personalityClassify.PersonalitySurvey;
+import util.AppLogger;
+import util.FileHandler;
+
+import java.io.File;
 import java.util.ArrayList;
 import java.util.InputMismatchException;
 import java.util.List;
 import java.util.Scanner;
+import java.util.logging.Logger;
 
 public class TeamMate {
 
+    private static final Logger logger = AppLogger.getLogger(TeamMate.class);
+
     public static void main(String[] args) {
+
+        new File("logs").mkdirs();
+        logger.info("=== TeamMate Application Started ===");
+
         Scanner sc = new Scanner(System.in);
         System.out.println("=== WELCOME TO TEAMMATE :team formation system");
         System.out.println("Choose a way to get participants.");
@@ -15,19 +31,24 @@ public class TeamMate {
         while (true) {
             int option = sc.nextInt();
             if (option == 1) {
+                logger.info("User selected: Manual participant entry");
                 simpleExample();
             } else if (option == 2) {
+                logger.info("User selected: Load from CSV");
                 csvExample();
             } else {
+                logger.warning("Invalid option selected: " + option);
                 System.out.println("Invalid option. Please select again.");
                 continue;
             }
             break;
         }
 
+        logger.info("=== TeamMate Application Ended ===");
     }
 
     public static void simpleExample(){
+        logger.info("Starting manual participant registration");
         System.out.println("=== Registering participants manually ===\n");
         Scanner sc = new Scanner(System.in);
         List<Participant> participants = new ArrayList<>();
@@ -51,6 +72,7 @@ public class TeamMate {
                     for(Participant existing : participants){
                         if(existing.getParticipantId().equalsIgnoreCase(id)){
                             System.out.println("Participant with ID "+id+" already exists. Enter a different ID");
+                            logger.warning("Duplicate ID attempted: " + id);
                             isDuplicate = true;
                             participantCount--;
                             break;
@@ -72,6 +94,7 @@ public class TeamMate {
                     boolean isValidEmail = email.matches("^[a-zA-Z0-9_+&*-]+(?:\\.[a-zA-Z0-9_+&*-]+)*@(?:[a-zA-Z0-9-]+\\.)+[a-zA-Z]{2,}$");
                     if(!isValidEmail){
                         System.out.println("Invalid email. Enter again.");
+                        logger.warning("Invalid email format: " + email);
                         continue;
                     }
                     break;
@@ -83,12 +106,14 @@ public class TeamMate {
                     System.out.print("Enter your skill level (1-10): ");
                     if(!sc.hasNextInt()){
                         System.out.println("Invalid input. Enter a number between 1 and 10");
+                        logger.warning("Non-numeric skill input");
                         sc.next();
                         continue;
                     }
                     skill = sc.nextInt();
                     if(skill<1 || skill>10){
                         System.out.println("Skill level must be between 1 and 10. Enter again");
+                        logger.warning("Skill out of range: " + skill);
                         continue;
                     }
                     break;
@@ -113,14 +138,18 @@ public class TeamMate {
                 System.out.println("  Personality: " + type + " (Score: " + score + ")");
 
                 participants.add(p);
+                logger.info("Participant registered: " + name + " (ID: " + id + ")");
+
                 System.out.print("\n Add another participant? (y/n) : ");
                 String response = sc.nextLine().trim().toLowerCase();
+
 
                 if(!response.equals("y")&& !response.equals("yes")){
                     addMore = false;
                 }
             }catch (Exception e){
                 System.err.println("error during registration"+e.getMessage());
+                logger.severe("Error during participant registration: " + e.getMessage());
                 sc.nextLine();
                 participantCount--;
             }
@@ -136,8 +165,11 @@ public class TeamMate {
         }
         if(participants.isEmpty()){
             System.out.println("\n no participants registered. Exiting...");
+            logger.warning("No participants registered");
             return;
         }
+
+        logger.info("Total participants registered: " + participants.size());
 
         System.out.println("\n"+"=".repeat(60));
         System.out.println("Total participants created " + participants.size());
@@ -151,11 +183,14 @@ public class TeamMate {
                 sc.nextLine();
                 if(teamSize>=3 && teamSize <=10){
                     validTeamSize = true;
+                    logger.info("Team size set to: " + teamSize);
                 }else {
                     System.out.println("Team size must be between 3 and 10!");
+                    logger.warning("Invalid team size: " + teamSize);
                 }
             }catch (InputMismatchException ex){
                 System.out.println("Enter a valid number!");
+                logger.warning("Non-numeric team size input");
                 sc.nextLine();
             }
         }
@@ -175,12 +210,14 @@ public class TeamMate {
         if(possibleTeams == 0){
             System.out.println("Not enough participants to form a team!");
             System.out.println("You have " + participants.size() + " participants but need at least " + teamSize);
+            logger.warning("Not enough participants to form teams");
             return;
         }
         System.out.println("Proceed with team formation? (y/n): ");
         String choice = sc.nextLine().trim().toLowerCase();
         if(!choice.equalsIgnoreCase("y") && !choice.equalsIgnoreCase("yes")){
             System.out.println("Team formation cancelled.");
+            logger.info("Team formation cancelled by user");
             return;
         }
         System.out.println("\nStarting team formation process...\n");
@@ -191,6 +228,7 @@ public class TeamMate {
         //save teams to a file
         if (!formedTeams.isEmpty()) {
             System.out.println("\n Success! Formed " + formedTeams.size() + " team(s)\n");
+            logger.info("Successfully formed " + formedTeams.size() + " teams");
             displayTeamDetails(formedTeams);
             System.out.println("\nWould you like to save teams to a file? (y/n): ");
             String response = sc.nextLine().trim().toLowerCase();
@@ -199,7 +237,8 @@ public class TeamMate {
                 String filePath = sc.nextLine();
                 FileHandler.saveFormedTeams(filePath,formedTeams);
             }else {
-                System.out.println("\n✗ No teams were formed.");
+                System.out.println("\n No teams were formed.");
+                logger.warning("No teams were formed - requirements not met");
                 System.out.println("This could happen if:");
                 System.out.println("  • Not enough Leaders available (need 1 per team)");
                 System.out.println("  • Not enough Thinkers available (need 1-2 per team)");
@@ -222,6 +261,7 @@ public class TeamMate {
     }
 
     public static void csvExample(){
+        logger.info("Starting CSV participant loading");
         Scanner sc = new Scanner(System.in);
         System.out.println("=== Loading participants from a CSV file ===\n");
         System.out.print("Enter a file path to load participants: ");
@@ -231,10 +271,12 @@ public class TeamMate {
 
         if (participants.isEmpty()) {
             System.out.println("No participants loaded from CSV!");
+            logger.warning("No participants loaded from CSV file");
             return;
         }
 
         System.out.println("Loaded " + participants.size() + " participants from CSV\n");
+        logger.info("Loaded " + participants.size() + " participants from CSV");
 
         int teamSize = 0;
         boolean validTeamSize = false;
@@ -246,11 +288,14 @@ public class TeamMate {
                 sc.nextLine();
                 if(teamSize>=3 && teamSize <=10){
                     validTeamSize = true;
+                    logger.info("Team size set to: " + teamSize);
                 }else {
                     System.out.println("Team size must be between 3 and 10!");
+                    logger.warning("Invalid team size: " + teamSize);
                 }
             }catch (InputMismatchException ex){
                 System.out.println("Enter a valid number!");
+                logger.warning("Non-numeric team size input");
                 sc.nextLine();
             }
         }
@@ -261,6 +306,7 @@ public class TeamMate {
         //save teams to a file
         if (!formedTeams.isEmpty()) {
             System.out.println("\n Success! Formed " + formedTeams.size() + " team(s)\n");
+            logger.info("Successfully formed " + formedTeams.size() + " teams");
             displayTeamDetails(formedTeams);
             System.out.println("\nWould you like to save teams to a file? (y/n): ");
             String response = sc.nextLine().trim().toLowerCase();
@@ -270,6 +316,7 @@ public class TeamMate {
                 FileHandler.saveFormedTeams(teamFilePath,formedTeams);
             }else {
                 System.out.println("\n✗ No teams were formed.");
+                logger.warning("No teams were formed - requirements not met");
                 System.out.println("This could happen if:");
                 System.out.println("  • Not enough Leaders available (need 1 per team)");
                 System.out.println("  • Not enough Thinkers available (need 1-2 per team)");
@@ -316,3 +363,5 @@ public class TeamMate {
         }
     }
 }
+
+
