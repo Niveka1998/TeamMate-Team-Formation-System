@@ -1,55 +1,3 @@
-//package util;
-//
-//import java.util.logging.*;
-//import java.io.IOException;
-//
-//public class AppLogger {
-//    private static final Logger logger = Logger.getLogger("TeamMate");
-//
-//    static {
-//        try {
-//            Logger rootLogger = Logger.getLogger("");
-//            for (Handler handler : rootLogger.getHandlers()) {
-//                rootLogger.removeHandler(handler);
-//            }
-//
-//            // File Handler ONLY - no console handler
-//            java.util.logging.FileHandler fileHandler = new java.util.logging.FileHandler("logs/system.log", true);
-//            fileHandler.setLevel(Level.ALL);
-//            fileHandler.setFormatter(new SimpleFormatter());
-//
-//            // Add only file handler
-//            logger.addHandler(fileHandler);
-//            logger.setLevel(Level.ALL);
-//            logger.setUseParentHandlers(false); // Important: prevents console output
-//
-//        } catch (IOException e) {
-//            System.err.println("Failed to initialize logger: " + e.getMessage());
-//        }
-//    }
-//
-//    // Get logger for specific class
-//    public static Logger getLogger(Class<?> clazz) {
-//        return Logger.getLogger(clazz.getName());
-//    }
-//
-//    // Convenience methods
-//    public static void info(String message) {
-//        logger.info(message);
-//    }
-//
-//    public static void warning(String message) {
-//        logger.warning(message);
-//    }
-//
-//    public static void severe(String message) {
-//        logger.severe(message);
-//    }
-//
-//    public static void fine(String message) {
-//        logger.fine(message);
-//    }
-//}
 
 package util;
 
@@ -57,7 +5,7 @@ import java.util.logging.*;
 import java.io.IOException;
 
 public class AppLogger {
-    private static java.util.logging.FileHandler fileHandler;  // FULLY QUALIFIED NAME
+    private static java.util.logging.FileHandler fileHandler;
 
     static {
         try {

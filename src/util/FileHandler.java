@@ -144,7 +144,7 @@ public class FileHandler {
     }
 
     private boolean isValidSport(String sport){
-        String[] validSports = {"Valorant", "Dota", "FIFA", "Basketball", "Badminton"};
+        String[] validSports = {"Valorant", "DOTA 2", "FIFA", "Basketball", "Badminton", "Chess", "CS:GO"};
         for(String valid: validSports){
             if(sport.equalsIgnoreCase(valid)){
                 return true;

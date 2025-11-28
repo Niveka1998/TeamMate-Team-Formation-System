@@ -29,19 +29,28 @@ public class TeamMate {
         System.out.println("2. Load from a CSV file");
         System.out.print("Select an option: ");
         while (true) {
-            int option = sc.nextInt();
-            if (option == 1) {
-                logger.info("User selected: Manual participant entry");
-                simpleExample();
-            } else if (option == 2) {
-                logger.info("User selected: Load from CSV");
-                csvExample();
-            } else {
-                logger.warning("Invalid option selected: " + option);
-                System.out.println("Invalid option. Please select again.");
-                continue;
+
+            try{
+                int option = sc.nextInt();
+                sc.nextLine();
+                if (option == 1) {
+                    logger.info("User selected: Manual participant entry");
+                    simpleExample();
+                    break;
+                } else if (option == 2) {
+                    logger.info("User selected: Load from CSV");
+                    csvExample();
+                    break;
+                }else {
+                    System.out.println("Invalid option. Please enter 1 or 2.");
+                    System.out.print("Select an option: ");
+                }
+            }catch (InputMismatchException ex){
+                logger.severe("Invalid input: Non-numeric value entered");
+                System.out.println("Invalid input. Please enter a numeric value (1 or 2).");
+                System.out.print("Select an option: ");
+                sc.nextLine();
             }
-            break;
         }
 
         logger.info("=== TeamMate Application Ended ===");
@@ -140,12 +149,20 @@ public class TeamMate {
                 participants.add(p);
                 logger.info("Participant registered: " + name + " (ID: " + id + ")");
 
-                System.out.print("\n Add another participant? (y/n) : ");
-                String response = sc.nextLine().trim().toLowerCase();
+                boolean validResponse = false;
+                while (!validResponse){
+                    System.out.print("\n Add another participant? (y/n) : ");
+                    String response = sc.nextLine().trim().toLowerCase();
 
-
-                if(!response.equals("y")&& !response.equals("yes")){
-                    addMore = false;
+                    if(response.equals("y") || response.equals("yes")){
+                        addMore = true;
+                        validResponse = true;
+                    } else if (response.equals("n")|| response.equals("no")) {
+                        addMore = false;
+                        validResponse = true;
+                    } else {
+                        System.out.println("Invalid input. Please enter [yes/no]: ");
+                    }
                 }
             }catch (Exception e){
                 System.err.println("error during registration"+e.getMessage());
@@ -156,13 +173,34 @@ public class TeamMate {
         }
 
         //save registered participants to a file
-        System.out.println("Do you want to save registered participants in a file? (y/n): ");
-        String participantChoice = sc.nextLine().trim().toLowerCase();
-        if(participantChoice.equals("y") || participantChoice.equals("yes")){
-            System.out.println("Enter a file path to save registered participants: ");
-            String filePath = sc.nextLine();
-            FileHandler.saveParticipant(filePath,participants);
+        boolean validChoice = false;
+        while (!validChoice){
+            System.out.println("Do you want to save registered participants in a file? (y/n): ");
+            String participantChoice = sc.nextLine().trim().toLowerCase();
+            if(participantChoice.equals("y") || participantChoice.equals("yes")){
+                validChoice = true;
+                System.out.println("Enter a file path to save registered participants: ");
+                String filePath = sc.nextLine().trim();
+                if(filePath.isEmpty()){
+                    System.out.println("Didn't enter a file path.");
+                    filePath = "participants_"+System.currentTimeMillis()+".csv";
+                    System.out.println("Using default filename: "+filePath);
+                }
+                if(!filePath.endsWith(".csv")){
+                    filePath += ".csv";
+                }
+                boolean success = FileHandler.saveParticipant(filePath,participants);
+                if(!success){
+                    System.out.println("Failed to save participants.");
+                }
+            } else if (participantChoice.equals("n") || participantChoice.equals("yes")) {
+                validChoice = true;
+                System.out.println("Skipping participant save");
+            }else{
+                System.out.println("Invalid input. Please enter 'y' or 'n'.");
+            }
         }
+
         if(participants.isEmpty()){
             System.out.println("\n no participants registered. Exiting...");
             logger.warning("No participants registered");
@@ -213,12 +251,19 @@ public class TeamMate {
             logger.warning("Not enough participants to form teams");
             return;
         }
-        System.out.println("Proceed with team formation? (y/n): ");
-        String choice = sc.nextLine().trim().toLowerCase();
-        if(!choice.equalsIgnoreCase("y") && !choice.equalsIgnoreCase("yes")){
-            System.out.println("Team formation cancelled.");
-            logger.info("Team formation cancelled by user");
-            return;
+        boolean isOKForTeamFormation = false;
+        while (!isOKForTeamFormation){
+            System.out.println("Proceed with team formation? (y/n): ");
+            String choice = sc.nextLine().trim().toLowerCase();
+            if(choice.equals("y") || choice.equals("yes")){
+                isOKForTeamFormation = true;
+            } else if (choice.equals("n") || choice.equals("no")) {
+                System.out.println("Team formation cancelled.");
+                logger.info("Team formation cancelled by user");
+                return;
+            }else {
+                System.out.println("Invalid input. Please enter 'y' or 'n'.");
+            }
         }
         System.out.println("\nStarting team formation process...\n");
 
@@ -230,34 +275,74 @@ public class TeamMate {
             System.out.println("\n Success! Formed " + formedTeams.size() + " team(s)\n");
             logger.info("Successfully formed " + formedTeams.size() + " teams");
             displayTeamDetails(formedTeams);
-            System.out.println("\nWould you like to save teams to a file? (y/n): ");
-            String response = sc.nextLine().trim().toLowerCase();
-            if(response.equals("y") || response.equals("yes")){
-                System.out.println("Enter the file path to save: ");
-                String filePath = sc.nextLine();
-                FileHandler.saveFormedTeams(filePath,formedTeams);
-            }else {
-                System.out.println("\n No teams were formed.");
-                logger.warning("No teams were formed - requirements not met");
-                System.out.println("This could happen if:");
-                System.out.println("  • Not enough Leaders available (need 1 per team)");
-                System.out.println("  • Not enough Thinkers available (need 1-2 per team)");
-                System.out.println("  • Cannot meet role diversity requirements (need 3+ different roles)");
-                System.out.println("  • Cannot balance skills properly");
+
+            boolean validTeamSaveChoice = false;
+            while (!validTeamSaveChoice) {
+                System.out.println("\nWould you like to save teams to a file? (y/n): ");
+                String response = sc.nextLine().trim().toLowerCase();
+                if (response.equals("y") || response.equals("yes")) {
+                    validTeamSaveChoice = true;
+                    System.out.println("Enter the file path to save: ");
+                    String filePath = sc.nextLine().trim();
+
+                    if (filePath.isEmpty()) {
+                        System.out.println("Didn't recieve a file path.");
+                        filePath = "teams_" + System.currentTimeMillis() + ".csv";
+                        System.out.println("Using default filename: " + filePath);
+                    }
+                    if (!filePath.endsWith(".csv")) {
+                        filePath += ".csv";
+                    }
+                    boolean success = FileHandler.saveFormedTeams(filePath, formedTeams);
+                    if (!success) {
+                        System.out.println("Failed to save teams.");
+                    }
+                } else if (response.equals("n") || response.equals("no")) {
+                    validTeamSaveChoice = true;
+                    System.out.println("Skipping team save.");
+                } else {
+                    System.out.println("Invalid input. Please enter 'y' or 'n'");
+                }
             }
-        } else {
-            System.out.println("\n No teams were formed. Check team formation requirements.");
+            //save team summary to a file
+            boolean validSummaryChoice = false;
+            while (!validSummaryChoice) {
+                System.out.println("Do you want to save teams summary in to a file? (y/n): ");
+                String response = sc.nextLine().trim().toLowerCase();
+                if (response.equals("y") || response.equals("yes")) {
+                    validSummaryChoice = true;
+                    System.out.println("Enter a file path to save the teams summary: ");
+                    String filePath = sc.nextLine();
+
+                    if (filePath.isEmpty()) {
+                        System.out.println("Didn't receive a filepath.");
+                        filePath = "team_summary_" + System.currentTimeMillis() + ".txt";
+                        System.out.println("Using default filename: " + filePath);
+                    }
+                    if (!filePath.endsWith(".txt")) {
+                        filePath += ".txt";
+                    }
+                    boolean success = FileHandler.saveTeamSummary(filePath, formedTeams);
+                    if (!success) {
+                        System.out.println("Failed to save summary.");
+                    }
+                } else if (response.equals("n") || response.equals("no")) {
+                    validSummaryChoice = true;
+                    System.out.println("Skipping summary save.");
+                } else {
+                    System.out.println("Invalid input. Please enter 'y' or 'n' .");
+                }
+            }
+        }else{
+            System.out.println("\n No teams were formed.");
+            logger.warning("No teams were formed - requirements not met");
+            System.out.println("This could happen if:");
+            System.out.println("  - Not enough Leaders available (need 1 per team)");
+            System.out.println("  - Not enough Thinkers available (need 1-2 per team)");
+            System.out.println("  - Cannot meet role diversity requirements (need 3+ different roles)");
+            System.out.println("  - Cannot balance skills properly");
         }
-        //save team summary to a file
-        System.out.println("Do you want to save teams summary in to a file? (y/n): ");
-        String response = sc.nextLine().trim().toLowerCase();
-        if(response.equals("y") || response.equals("yes")){
-            System.out.println("Enter a file path to save the teams summary: ");
-            String filePath = sc.nextLine();
-            FileHandler.saveTeamSummary(filePath,formedTeams);
-        }else {
-            System.out.println("Existing...");
-        }
+        System.out.println("Process complete. Existing...");
     }
 
     public static void csvExample(){

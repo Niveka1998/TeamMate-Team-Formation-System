@@ -75,7 +75,7 @@ public class Participant {
 
     public void chooseSport() {
         Scanner input = new Scanner(System.in);
-        String[] sports = {"Valorant", "Dota", "FIFA", "Basketball", "Badminton"};
+        String[] sports = {"Valorant", "Dota 2", "FIFA", "Basketball", "Badminton", "Chess", "CS:GO"};
 
         System.out.println("\n=== SELECT YOUR INTERESTED SPORT TYPE ===");
         for (int i = 0; i < sports.length; i++) {
