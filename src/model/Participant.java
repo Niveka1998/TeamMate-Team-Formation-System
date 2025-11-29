@@ -45,6 +45,7 @@ public class Participant {
         return participantId;
     }
 
+
     public String getName() {
         return name;
     }
@@ -71,6 +72,10 @@ public class Participant {
 
     public String getPersonalityType() {
         return personalityType;
+    }
+
+    public void setPersonalityType(String personalityType) {
+        this.personalityType = personalityType;
     }
 
     public void chooseSport() {

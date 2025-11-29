@@ -39,7 +39,6 @@ public class TeamBuilder {
             logger.warning("Not enough participants to form a team. Need: " + teamSize + ", Have: " + participants.size());
             System.out.println("Participants are not enough to make a team!");
         }
-        findAverageSkill();
         int totalTeamsNeeded = participants.size()/teamSize;
         System.out.println("=".repeat(60)); // a line of ==
         System.out.println("Starting team formation process");

@@ -16,56 +16,63 @@ import java.util.logging.Logger;
 public class TeamMate {
 
     private static final Logger logger = AppLogger.getLogger(TeamMate.class);
+    private static Scanner sc = new Scanner(System.in);
+    private static List<Participant> participants = new ArrayList<>();
+    private static List<Team> formedTeams = new ArrayList<>();
 
     public static void main(String[] args) {
-
         new File("logs").mkdirs();
         logger.info("=== TeamMate Application Started ===");
 
-        Scanner sc = new Scanner(System.in);
-        System.out.println("=== WELCOME TO TEAMMATE :team formation system");
-        System.out.println("Choose a way to get participants.");
-        System.out.println("1. Enter participants manually");
-        System.out.println("2. Load from a CSV file");
-        System.out.print("Select an option: ");
-        while (true) {
+        System.out.println("WELCOME TO TEAMMATE :team formation system\n");
+        boolean running = true;
+        while (running){
+            System.out.println("=".repeat(15)+"MAIN MENU"+"=".repeat(15));
+            System.out.println("  1. Manual Participant Registration");
+            System.out.println("  2. Load Participants from CSV");
+            System.out.println("  3. Form Teams");
+            System.out.println("  4. View Statistics");
+            System.out.println("  5. Save Data");
+            System.out.println("  6. Exit");
 
-            try{
-                int option = sc.nextInt();
-                sc.nextLine();
-                if (option == 1) {
-                    logger.info("User selected: Manual participant entry");
-                    simpleExample();
+            System.out.print("\nSelect an option: ");
+
+            int choice = sc.nextInt();
+            switch (choice){
+                case 1:
+                    manualEntry();
                     break;
-                } else if (option == 2) {
-                    logger.info("User selected: Load from CSV");
-                    csvExample();
+                case 2:
+                    csvEntry();
                     break;
-                }else {
-                    System.out.println("Invalid option. Please enter 1 or 2.");
-                    System.out.print("Select an option: ");
-                }
-            }catch (InputMismatchException ex){
-                logger.severe("Invalid input: Non-numeric value entered");
-                System.out.println("Invalid input. Please enter a numeric value (1 or 2).");
-                System.out.print("Select an option: ");
-                sc.nextLine();
+                case 3:
+                    formTeams();
+                    break;
+                case 4:
+                    viewStatistics();
+                    break;
+                case 5:
+                    saveData();
+                    break;
+                case 6:
+                    running =false;
+                    System.out.println("Exiting. Good bye!\n");
+                    logger.info("=== TeamMate Application Ended ===");
+                    break;
             }
-        }
 
-        logger.info("=== TeamMate Application Ended ===");
+        }
     }
 
-    public static void simpleExample(){
+    public static void manualEntry(){
         logger.info("Starting manual participant registration");
         System.out.println("=== Registering participants manually ===\n");
-        Scanner sc = new Scanner(System.in);
-        List<Participant> participants = new ArrayList<>();
         PersonalitySurvey personalitySurvey = new PersonalitySurvey();
         PersonalityClassifier classifier = new PersonalityClassifier();
 
         boolean addMore = true;
-        int participantCount = 0;
+        int participantCount = participants.size();
+        List<Participant> newParticipants = new ArrayList<>();
 
         while (addMore) {
             try{
@@ -74,6 +81,7 @@ public class TeamMate {
 
                 //validation ID [duplicates check]
                 String id;
+                sc.nextLine();
                 while (true){
                     System.out.print("Enter your ID: ");
                     id = sc.nextLine();
@@ -146,7 +154,7 @@ public class TeamMate {
                 System.out.println("  Skill: " + skill);
                 System.out.println("  Personality: " + type + " (Score: " + score + ")");
 
-                participants.add(p);
+                newParticipants.add(p);
                 logger.info("Participant registered: " + name + " (ID: " + id + ")");
 
                 boolean validResponse = false;
@@ -164,13 +172,24 @@ public class TeamMate {
                         System.out.println("Invalid input. Please enter [yes/no]: ");
                     }
                 }
-            }catch (Exception e){
-                System.err.println("error during registration"+e.getMessage());
-                logger.severe("Error during participant registration: " + e.getMessage());
+            }catch (Exception ex){
+                System.err.println("error during registration"+ex.getMessage());
+                logger.severe("Error during participant registration: " + ex.getMessage());
                 sc.nextLine();
                 participantCount--;
             }
         }
+        if (newParticipants.isEmpty()) {
+            System.out.println("\n no participants registered. Exiting.");
+            logger.warning("No participants registered");
+            return;
+        }
+
+        List<Participant> validatedParticipants = PersonalitySurvey.processSurveyDataConcurrently(newParticipants);
+        participants.addAll(validatedParticipants);
+
+        System.out.println("Registration complete! Total participants: "+participants.size());
+        logger.info("Total participants registered: " + participants.size());
 
         //save registered participants to a file
         boolean validChoice = false;
@@ -183,7 +202,7 @@ public class TeamMate {
                 String filePath = sc.nextLine().trim();
                 if(filePath.isEmpty()){
                     System.out.println("Didn't enter a file path.");
-                    filePath = "participants_"+System.currentTimeMillis()+".csv";
+                    filePath = "C:\\Users\\User\\IdeaProjects\\OOD CWK\\src\\resources\\participants_"+System.currentTimeMillis()+".csv";
                     System.out.println("Using default filename: "+filePath);
                 }
                 if(!filePath.endsWith(".csv")){
@@ -193,7 +212,7 @@ public class TeamMate {
                 if(!success){
                     System.out.println("Failed to save participants.");
                 }
-            } else if (participantChoice.equals("n") || participantChoice.equals("yes")) {
+            } else if (participantChoice.equals("n") || participantChoice.equals("no")) {
                 validChoice = true;
                 System.out.println("Skipping participant save");
             }else{
@@ -202,15 +221,83 @@ public class TeamMate {
         }
 
         if(participants.isEmpty()){
-            System.out.println("\n no participants registered. Exiting...");
+            System.out.println("\n no participants registered. Exiting.");
             logger.warning("No participants registered");
             return;
         }
 
         logger.info("Total participants registered: " + participants.size());
 
+    }
+
+
+    public static void csvEntry(){
+        sc.nextLine();
+        logger.info("Starting CSV participant loading");
+        System.out.println("=== Loading participants from a CSV file ===\n");
+
+        boolean fileLoaded = false;
+        while (!fileLoaded){
+            System.out.print("Enter a file path to load participants: ");
+            String filePath = sc.nextLine();
+            if(filePath.isEmpty()){
+                System.out.println("\nFile path cannot be empty. ");
+                System.out.print(" Try again ? (y/n): ");
+                String retry = sc.nextLine().trim().toLowerCase();
+                if(retry.equals("n")|| retry.equals("no")){
+                    System.out.println("Operation cancelled.");
+                    logger.info("CSV loading cancelled.");
+                    return;
+                }
+                continue;
+            }
+
+            FileHandler fileHandler = new FileHandler();
+            participants = fileHandler.loadCsv(filePath);
+
+            if (participants.isEmpty()) {
+                System.out.println("No participants loaded from CSV!");
+                logger.warning("No participants loaded from CSV file");
+                System.out.println("Would you like to try another file? (y/n): ");
+                String retry= sc.nextLine().trim().toLowerCase();
+                if(retry.equals("y")||retry.equals("yes")){
+                    continue;
+                }else {
+                    System.out.println("Exiting...");
+                    return;
+                }
+            }else {
+                fileLoaded = true;
+                System.out.println("Loaded " + participants.size() + " participants from CSV\n");
+                logger.info("Loaded " + participants.size() + " participants from CSV");
+
+                //process survey data using threads
+                System.out.println("\nValidating and processing participant data.");
+                logger.info("Starting concurrent survey data processing.");
+
+                participants = PersonalitySurvey.processSurveyDataConcurrently(participants);
+                if(participants.isEmpty()){
+                    System.out.println("All participants failed validation!");
+                    logger.warning("All participants failed validation during concurrent processing");
+                    fileLoaded = false;
+                }else{
+                    System.out.println("Successfully validated " + participants.size() + " participants\n");
+                    logger.info("Concurrent processing completed: " + participants.size() + " valid participants");
+                }
+            }
+        }
+    }
+
+    private static void formTeams(){
+        logger.info("User selected: Form teams");
+        System.out.println("=== Team Formation ===");
+        if(participants.isEmpty()){
+            System.out.println("No participants available!");
+            System.out.println("Please add participants first (Select option 1 or 2 from menu).");
+            return;
+        }
+        System.out.println("Total participants available: " + participants.size());
         System.out.println("\n"+"=".repeat(60));
-        System.out.println("Total participants created " + participants.size());
         int teamSize = 0;
         boolean validTeamSize = false;
         //validating team size
@@ -269,8 +356,48 @@ public class TeamMate {
 
         TeamBuilder teamBuilder = new TeamBuilder(participants, teamSize);
         List<Team> formedTeams = teamBuilder.buildTeams();
+        if(!formedTeams.isEmpty()){
+            System.out.println("\n Successfully formed "+formedTeams.size()+"teams!\n");
+            logger.info("Successfully formed "+formedTeams.size()+" teams");
+            displayTeamDetails(formedTeams);
 
-        //save teams to a file
+        }else{
+            System.out.println("\n No teams were formed.");
+            logger.warning("No teams were formed - requirements not met");
+            System.out.println("This could happen if:");
+            System.out.println("  - Not enough Leaders available (need 1 per team)");
+            System.out.println("  - Not enough Thinkers available (need 1-2 per team)");
+            System.out.println("  - Cannot meet role diversity requirements (need 3+ different roles)");
+            System.out.println("  - Cannot balance skills properly");
+        }
+        System.out.println("Process complete. Existing...");
+    }
+
+    private static void saveData(){
+        logger.info("User selected: Save data");
+        System.out.println("=== Save data ===");
+        System.out.println("  1. Save Teams to CSV");
+        System.out.println("  2. Save Team Summary Report");
+        System.out.println("  3. Save All");
+        System.out.println("  4. Back to Main Menu");
+        int choice = sc.nextInt();
+        switch (choice){
+            case 1:
+                saveTeamsToCSV();
+                break;
+            case 2:
+                saveTeamSummaryToCSV();
+                break;
+            case 3:
+                saveTeamsToCSV();
+                saveTeamSummaryToCSV();
+                break;
+            case 4:
+                return;
+        }
+    }
+
+    private static void saveTeamsToCSV() {
         if (!formedTeams.isEmpty()) {
             System.out.println("\n Success! Formed " + formedTeams.size() + " team(s)\n");
             logger.info("Successfully formed " + formedTeams.size() + " teams");
@@ -287,7 +414,7 @@ public class TeamMate {
 
                     if (filePath.isEmpty()) {
                         System.out.println("Didn't recieve a file path.");
-                        filePath = "teams_" + System.currentTimeMillis() + ".csv";
+                        filePath = "C:\\Users\\User\\IdeaProjects\\OOD CWK\\src\\resources\\teams_" + System.currentTimeMillis() + ".csv";
                         System.out.println("Using default filename: " + filePath);
                     }
                     if (!filePath.endsWith(".csv")) {
@@ -304,125 +431,86 @@ public class TeamMate {
                     System.out.println("Invalid input. Please enter 'y' or 'n'");
                 }
             }
-            //save team summary to a file
-            boolean validSummaryChoice = false;
-            while (!validSummaryChoice) {
-                System.out.println("Do you want to save teams summary in to a file? (y/n): ");
-                String response = sc.nextLine().trim().toLowerCase();
-                if (response.equals("y") || response.equals("yes")) {
-                    validSummaryChoice = true;
-                    System.out.println("Enter a file path to save the teams summary: ");
-                    String filePath = sc.nextLine();
-
-                    if (filePath.isEmpty()) {
-                        System.out.println("Didn't receive a filepath.");
-                        filePath = "team_summary_" + System.currentTimeMillis() + ".txt";
-                        System.out.println("Using default filename: " + filePath);
-                    }
-                    if (!filePath.endsWith(".txt")) {
-                        filePath += ".txt";
-                    }
-                    boolean success = FileHandler.saveTeamSummary(filePath, formedTeams);
-                    if (!success) {
-                        System.out.println("Failed to save summary.");
-                    }
-                } else if (response.equals("n") || response.equals("no")) {
-                    validSummaryChoice = true;
-                    System.out.println("Skipping summary save.");
-                } else {
-                    System.out.println("Invalid input. Please enter 'y' or 'n' .");
-                }
-            }
-        }else{
-            System.out.println("\n No teams were formed.");
-            logger.warning("No teams were formed - requirements not met");
-            System.out.println("This could happen if:");
-            System.out.println("  - Not enough Leaders available (need 1 per team)");
-            System.out.println("  - Not enough Thinkers available (need 1-2 per team)");
-            System.out.println("  - Cannot meet role diversity requirements (need 3+ different roles)");
-            System.out.println("  - Cannot balance skills properly");
         }
-        System.out.println("Process complete. Existing...");
     }
 
-    public static void csvExample(){
-        logger.info("Starting CSV participant loading");
-        Scanner sc = new Scanner(System.in);
-        System.out.println("=== Loading participants from a CSV file ===\n");
-        System.out.print("Enter a file path to load participants: ");
-        String filePath = sc.nextLine();
-        FileHandler fileHandler = new FileHandler();
-        List<Participant> participants = fileHandler.loadCsv(filePath);
-
-        if (participants.isEmpty()) {
-            System.out.println("No participants loaded from CSV!");
-            logger.warning("No participants loaded from CSV file");
-            return;
-        }
-
-        System.out.println("Loaded " + participants.size() + " participants from CSV\n");
-        logger.info("Loaded " + participants.size() + " participants from CSV");
-
-        int teamSize = 0;
-        boolean validTeamSize = false;
-        //validating team size
-        while (!validTeamSize){
-            System.out.println("\nEnter the team size (3-10): ");
-            try{
-                teamSize = sc.nextInt();
-                sc.nextLine();
-                if(teamSize>=3 && teamSize <=10){
-                    validTeamSize = true;
-                    logger.info("Team size set to: " + teamSize);
-                }else {
-                    System.out.println("Team size must be between 3 and 10!");
-                    logger.warning("Invalid team size: " + teamSize);
-                }
-            }catch (InputMismatchException ex){
-                System.out.println("Enter a valid number!");
-                logger.warning("Non-numeric team size input");
-                sc.nextLine();
-            }
-        }
-
-        TeamBuilder teamBuilder = new TeamBuilder(participants, teamSize);
-        List<Team> formedTeams = teamBuilder.buildTeams();
-
-        //save teams to a file
-        if (!formedTeams.isEmpty()) {
-            System.out.println("\n Success! Formed " + formedTeams.size() + " team(s)\n");
-            logger.info("Successfully formed " + formedTeams.size() + " teams");
-            displayTeamDetails(formedTeams);
-            System.out.println("\nWould you like to save teams to a file? (y/n): ");
+    private static void saveTeamSummaryToCSV(){
+        boolean validSummaryChoice = false;
+        while (!validSummaryChoice) {
+            System.out.println("Do you want to save teams summary in to a file? (y/n): ");
             String response = sc.nextLine().trim().toLowerCase();
-            if(response.equals("y") || response.equals("yes")){
-                System.out.println("Enter the file path to save: ");
-                String teamFilePath = sc.nextLine();
-                FileHandler.saveFormedTeams(teamFilePath,formedTeams);
-            }else {
-                System.out.println("\n✗ No teams were formed.");
-                logger.warning("No teams were formed - requirements not met");
-                System.out.println("This could happen if:");
-                System.out.println("  • Not enough Leaders available (need 1 per team)");
-                System.out.println("  • Not enough Thinkers available (need 1-2 per team)");
-                System.out.println("  • Cannot meet role diversity requirements (need 3+ different roles)");
-                System.out.println("  • Cannot balance skills properly");
+            if (response.equals("y") || response.equals("yes")) {
+                validSummaryChoice = true;
+                System.out.println("Enter a file path to save the teams summary: ");
+                String filePath = sc.nextLine();
+
+                if (filePath.isEmpty()) {
+                    System.out.println("Didn't receive a filepath.");
+                    filePath = "C:\\Users\\User\\IdeaProjects\\OOD CWK\\src\\resources\\team_summary_" + System.currentTimeMillis() + ".txt";
+                    System.out.println("Using default filename: " + filePath);
+                }
+                if (!filePath.endsWith(".txt")) {
+                    filePath += ".txt";
+                }
+                boolean success = FileHandler.saveTeamSummary(filePath, formedTeams);
+                if (!success) {
+                    System.out.println("Failed to save summary.");
+                }
+            } else if (response.equals("n") || response.equals("no")) {
+                validSummaryChoice = true;
+                System.out.println("Skipping summary save.");
+            } else {
+                System.out.println("Invalid input. Please enter 'y' or 'n' .");
             }
-        } else {
-            System.out.println("\n No teams were formed. Check team formation requirements.");
-        }
-        //save team summary to a file
-        System.out.println("Do you want to save teams summary in to a file? (y/n): ");
-        String response = sc.nextLine().trim().toLowerCase();
-        if(response.equals("y") || response.equals("yes")){
-            System.out.println("Enter a file path to save the teams summary: ");
-            String summaryFilePath = sc.nextLine();
-            FileHandler.saveTeamSummary(summaryFilePath,formedTeams);
-        }else {
-            System.out.println("Existing...");
         }
     }
 
+
+    private static void viewStatistics(){
+        logger.info("User selected: View statistics");
+        System.out.println("=== System statistics ===");
+        //participant statistics
+        System.out.println("\n PARTICIPANT STATISTICS");
+        System.out.println("=".repeat(60));
+        System.out.println("Total participants: "+participants.size());
+        if(!participants.isEmpty()){
+            int leaders = 0, thinkers =0, balanced = 0;
+            double totalSkill = 0;
+
+            for(Participant p: participants){
+                totalSkill += p.getSkill();
+                String type = p.getPersonalityType();
+                if(type.equalsIgnoreCase("Leader")) leaders++;
+                else if (type.equalsIgnoreCase("Thinker")) thinkers++;
+                else if(type.equalsIgnoreCase("Balanced")) balanced++;
+            }
+            System.out.println("Average skill: "+String.format("%.2f", totalSkill / participants.size()));
+            System.out.println("\nPersonality Distribution:");
+            System.out.println("  - Leaders: " + leaders);
+            System.out.println("  - Thinkers: " + thinkers);
+            System.out.println("  - Balanced: " + balanced);
+
+            //team statistics
+            System.out.println("\n TEAM STATISTICS");
+            System.out.println("=".repeat(60));
+            System.out.println("Total teams formed: "+formedTeams.size());
+
+            if(!formedTeams.isEmpty()){
+                double totalBalance = 0;
+                double totalAvgSkill = 0;
+
+                for (Team team : formedTeams) {
+                    totalBalance += team.getBalancedScore();
+                    totalAvgSkill += team.getAverageSkill();
+                }
+
+                System.out.println("Average Team Balance: " + String.format("%.2f%%", totalBalance / formedTeams.size()));
+                System.out.println("Average Team Skill: " + String.format("%.2f", totalAvgSkill / formedTeams.size()));
+            }
+
+
+        }
+    }
     private static void displayTeamDetails(List<Team> teams) {
         for (Team team : teams) {
             System.out.println("━".repeat(60));

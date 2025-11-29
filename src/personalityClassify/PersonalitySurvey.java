@@ -1,8 +1,10 @@
 package personalityClassify;
 
-import java.util.InputMismatchException;
-import java.util.Scanner;
+import java.util.*;
+import java.util.concurrent.*;
 import java.util.logging.Logger;
+
+import model.Participant;
 import util.AppLogger;
 
 public class PersonalitySurvey {
@@ -58,4 +60,91 @@ public class PersonalitySurvey {
 
         return calculatedScore;
     }
+
+    public static List<Participant> processSurveyDataConcurrently(List<Participant> participants){
+        if(participants.isEmpty()){
+            return participants;
+        }
+
+        System.out.println("\n=== Processing survey data with threads ===");
+        System.out.println("Validating "+participants.size()+" participants.");
+
+        int numOfThreads = Math.min(participants.size(), Runtime.getRuntime().availableProcessors());
+        ExecutorService executorService = Executors.newFixedThreadPool(numOfThreads);
+
+        //divide into batches
+        int batchSize = (int) Math.ceil((double) participants.size()/numOfThreads);
+        List<Future<List<Participant>>> futures = new ArrayList<>();
+
+        for(int i =0; i<participants.size(); i+=batchSize){
+            final int start= i;
+            final int end = Math.min(i + batchSize, participants.size());
+            final List<Participant> batch = participants.subList(start,end);
+
+            Future<List<Participant>> future= executorService.submit(new Callable<List<Participant>>() {
+                @Override
+                public List<Participant> call() throws Exception {
+                    List<Participant> validated = new ArrayList<>();
+                    PersonalityClassifier classifier = new PersonalityClassifier();
+
+                    for(Participant p: batch){
+                        try{
+                            //verify personality classification matches score
+                            String expectedType = classifier.classifyPersonality(p.getPersonalityScore());
+                            if (!expectedType.equalsIgnoreCase(p.getPersonalityType())) {
+                                System.out.println("Thread " + Thread.currentThread().getName() +
+                                        ": Correcting " + p.getName() + "'s type from " +
+                                        p.getPersonalityType() + " to " + expectedType);
+                            }
+
+                            //check score range
+                            if (p.getPersonalityScore() < 20 || p.getPersonalityScore() > 100) {
+                                System.out.println("Thread " + Thread.currentThread().getName() +
+                                        ": Invalid score for " + p.getName() + ": " + p.getPersonalityScore());
+                                continue; // Skip invalid participant
+                            }
+
+                            //check skill range
+                            if (p.getSkill() < 1 || p.getSkill() > 10) {
+                                System.out.println("Thread " + Thread.currentThread().getName() +
+                                        ": Invalid skill for " + p.getName() + ": " + p.getSkill());
+                                continue;
+                            }
+
+                            validated.add(p);
+
+                            Thread.sleep(5); //simulate processing time
+
+                        }catch (Exception ex){
+                            System.err.println("Error processing "+p.getName()+" : "+ ex.getMessage());
+                        }
+                    }
+                    return validated;
+                }
+            });
+            futures.add(future);
+        }
+
+        //collect validated participants
+        List<Participant> allValidated = new ArrayList<>();
+        for(Future<List<Participant>> future: futures){
+            try{
+                allValidated.addAll(future.get());
+            }catch (InterruptedException | ExecutionException ex){
+                System.err.println("Error: "+ex.getMessage());
+            }
+        }
+        executorService.shutdown();
+        try {
+            executorService.awaitTermination(30, TimeUnit.SECONDS);
+        }catch (InterruptedException ex){
+            executorService.shutdownNow();
+        }
+
+        System.out.println("Validated "+allValidated.size()+" participants using "+numOfThreads+" threads.");
+        System.out.println("=".repeat(60)+"\n");
+
+        return allValidated;
+    }
+
 }
