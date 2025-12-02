@@ -24,7 +24,7 @@ public class TeamMate {
         System.out.println("WELCOME TO TEAMMATE :team formation system\n");
         boolean running = true;
         while (running){
-            System.out.println("=".repeat(15)+"MAIN MENU"+"=".repeat(15));
+            System.out.println("\n"+"=".repeat(15)+"MAIN MENU"+"=".repeat(15));
             System.out.println("  1. Manual Participant Registration");
             System.out.println("  2. Load Participants from CSV");
             System.out.println("  3. Form Teams");
@@ -66,11 +66,14 @@ public class TeamMate {
 
         logger.info("Starting manual participant registration");
         System.out.println("=== Registering participants manually ===\n");
+
         PersonalitySurvey personalitySurvey = new PersonalitySurvey();
         PersonalityClassifier classifier = new PersonalityClassifier();
 
         boolean addMore = true;
         int participantCount = participants.size();
+
+        List<Participant> newParticipants = new ArrayList<>(); //to store new registrations separately.
 
         while (addMore) {
             try{
@@ -79,18 +82,30 @@ public class TeamMate {
 
                 //validation ID [duplicates check]
                 String id;
-                //sc.nextLine();
                 while (true){
                     System.out.print("Enter your ID: ");
-                    id = sc.nextLine();
+                    id = sc.nextLine().trim();
+                    if(id.isEmpty()){
+                        System.out.println("ID cannot be empty.");
+                        continue;
+                    }
                     boolean isDuplicate = false;
+                    //check both existing and newly registered participants
                     for(Participant existing : participants){
                         if(existing.getParticipantId().equalsIgnoreCase(id)){
                             System.out.println("Participant with ID "+id+" already exists. Enter a different ID");
                             logger.warning("Duplicate ID attempted: " + id);
                             isDuplicate = true;
-                            //participantCount--;
                             break;
+                        }
+                    }
+                    if(!isDuplicate){
+                        for(Participant newParticipant : newParticipants){
+                            if(newParticipant.getParticipantId().equalsIgnoreCase(id)){
+                                System.out.println("ID "+id+" already used in this session. Enter a different one.");
+                                isDuplicate = true;
+                                break;
+                            }
                         }
                     }
                     if(!isDuplicate){
@@ -156,7 +171,7 @@ public class TeamMate {
                 System.out.println("  Skill: " + skill);
                 System.out.println("  Personality: " + type + " (Score: " + score + ")");
 
-                participants.add(p);
+                newParticipants.add(p);
                 logger.info("Participant registered: " + name + " (ID: " + id + ")");
 
                 boolean validResponse = false;
@@ -181,28 +196,30 @@ public class TeamMate {
                 participantCount--;
             }
         }
-        if (participants.isEmpty()) {
+        if (newParticipants.isEmpty()) {
             System.out.println("\n no participants registered. Exiting.");
             logger.warning("No participants registered");
             return;
         }
 
-        System.out.println("Registered: "+participants.size()+" participants.");
-        logger.info("Total participants registered: "+participants.size());
+        System.out.println("Registered: "+newParticipants.size()+" new participants.");
+        logger.info("Total participants registered: "+newParticipants.size());
 
+        //process concurrently
+        System.out.println("\n Validating and processing survey data.");
+        logger.info("Starting concurrent survey data processing.");
+        List<Participant> validatedParticipants = PersonalitySurvey.processSurveyDataConcurrently(newParticipants);
 
-        //List<Participant> validatedParticipants = PersonalitySurvey.processSurveyDataConcurrently(newParticipants);
-
-//        if(validatedParticipants.isEmpty()) {
-//            System.out.println("All participants failed validation!");
-//            logger.warning("All participants failed validation during concurrent processing");
-//            return;
-//        }else {
-//            participants.addAll(validatedParticipants);
-//            System.out.println("Successfully validated " + validatedParticipants.size() + " participants");
-//            System.out.println("Total participants in system: " + participants.size());
-//            logger.info("Concurrent processing completed: " + validatedParticipants.size() + " valid participants");
-//        }
+        if(validatedParticipants.isEmpty()) {
+            System.out.println("All participants failed validation!");
+            logger.warning("All participants failed validation during concurrent processing");
+            return;
+        }else {
+            participants.addAll(validatedParticipants); //add validated to main list
+            System.out.println("Successfully validated " + validatedParticipants.size() + " participants");
+            System.out.println("Total participants in system: " + participants.size());
+            logger.info("Concurrent processing completed: " + validatedParticipants.size() + " valid participants");
+        }
         //save registered participants to a file
         boolean validChoice = false;
         while (!validChoice){
@@ -234,16 +251,7 @@ public class TeamMate {
             }
         }
 
-        if(participants.isEmpty()){
-            System.out.println("\n no participants registered. Exiting.");
-            logger.warning("No participants registered");
-            return;
-        }
-
-        logger.info("Total participants registered: " + participants.size());
-
     }
-
 
     public static void csvEntry(){
         sc.nextLine();
@@ -254,6 +262,7 @@ public class TeamMate {
         while (!fileLoaded){
             System.out.print("Enter a file path to load participants: ");
             String filePath = sc.nextLine();
+
             if(filePath.isEmpty()){
                 System.out.println("\nFile path cannot be empty. ");
                 System.out.print(" Try again ? (y/n): ");
@@ -272,6 +281,7 @@ public class TeamMate {
             if (loadedParticipants.isEmpty()) {
                 System.out.println("No participants loaded from CSV!");
                 logger.warning("No participants loaded from CSV file");
+
                 System.out.println("Would you like to try another file? (y/n): ");
                 String retry= sc.nextLine().trim().toLowerCase();
                 if(retry.equals("y")||retry.equals("yes")){
@@ -288,7 +298,6 @@ public class TeamMate {
                 System.out.println("  1. Replace all existing participants");
                 System.out.println("  2. Add to existing participants");
                 System.out.println("  3. Cancel");
-                System.out.print("Choose an option: ");
 
                 int choice = 0;
                 boolean validChoice = false;
@@ -308,14 +317,14 @@ public class TeamMate {
                     }
                 }
                 if(choice ==3){
-                    System.out.println("Operation cancelled.");
+                    System.out.println("Loading CSV cancelled.");
                     return;
                 } else if (choice ==1) {
                     participants.clear();
                     participants.addAll(loadedParticipants);
                     System.out.println("Replaced all participants with "+loadedParticipants);
                     logger.info("Replaced existing participants with "+loadedParticipants);
-                } else if (choice ==2) {
+                } else if (choice == 2) {
                     int duplicates = 0;
                     int added = 0;
 
@@ -349,9 +358,17 @@ public class TeamMate {
             System.out.println("Total participants in system: " + participants.size());
             logger.info("Total participants in system: " + participants.size());
 
-//            if (participants.isEmpty()) {
-//                System.out.println("No participants loaded from CSV!");
-//                logger.warning("No participants loaded from CSV file");
+            //process concurrently
+            System.out.println("\nValidating and processing survey data.");
+            logger.info("Starting concurrent survey data processing.");
+
+            List<Participant> validatedParticipants = PersonalitySurvey.processSurveyDataConcurrently(participants);
+
+            if (validatedParticipants.isEmpty()) {
+                System.out.println("All participants failed validation.");
+                logger.warning("All participants failed validation during concurrent processing");
+                participants.clear();
+                fileLoaded=false;
 //                System.out.println("Would you like to try another file? (y/n): ");
 //                String retry= sc.nextLine().trim().toLowerCase();
 //                if(retry.equals("y")||retry.equals("yes")){
@@ -360,36 +377,10 @@ public class TeamMate {
 //                    System.out.println("Exiting...");
 //                    return;
 //                }
-//            }else {
-//                fileLoaded = true;
-//                System.out.println("Loaded " + participants.size() + " participants from CSV\n");
-//                logger.info("Loaded " + participants.size() + " participants from CSV");
-//
-//                //process survey data using threads
-//                System.out.println("\nValidating and processing participant data.");
-//                logger.info("Starting concurrent survey data processing.");
-//
-////                participants = PersonalitySurvey.processSurveyDataConcurrently(participants);
-////                if(participants.isEmpty()){
-////                    System.out.println("All participants failed validation!");
-////                    logger.warning("All participants failed validation during concurrent processing");
-////                    fileLoaded = false;
-////                }else{
-////                    System.out.println("Successfully validated " + participants.size() + " participants\n");
-////                    logger.info("Concurrent processing completed: " + participants.size() + " valid participants");
-////                }
-//                List<Participant> validatedParticipants = PersonalitySurvey.processSurveyDataConcurrently(participants);
-//                if(validatedParticipants.isEmpty()){
-//                    System.out.println("All participants failed validation!");
-//                    logger.warning("All participants failed validation during concurrent processing");
-//                    participants.clear();
-//                    fileLoaded = false;
-//                }else{
-//                    participants = validatedParticipants;
-//                    System.out.println("Successfully validated " + participants.size() + " participants\n");
-//                    logger.info("Concurrent processing completed: " + participants.size() + " valid participants");
-//                }
-//            }
+            }else {
+                participants= validatedParticipants;
+                logger.info("Concurrent processing completed: "+participants.size()+" valid participants");
+            }
         }
     }
 
@@ -410,20 +401,18 @@ public class TeamMate {
             else if(type.equalsIgnoreCase("Balanced")) balanced++;
         }
 
-        System.out.println("\n" + "─".repeat(60));
+        System.out.println("\n"+"=".repeat(60));
         System.out.println("PERSONALITY DISTRIBUTION CHECK");
-        System.out.println("─".repeat(60));
         System.out.println("Leaders:  " + leaders);
         System.out.println("Thinkers: " + thinkers);
         System.out.println("Balanced: " + balanced);
-        System.out.println("─".repeat(60));
+        System.out.println("=".repeat(60));
 
-        System.out.println("\n"+"=".repeat(60));
         int teamSize = 0;
         boolean validTeamSize = false;
         //validating team size
         while (!validTeamSize){
-            System.out.println("\nEnter the team size (3-10): ");
+            System.out.print("\nEnter the team size (3-10): ");
             try{
                 teamSize = sc.nextInt();
                 sc.nextLine();
@@ -461,7 +450,7 @@ public class TeamMate {
         }
         boolean isOKForTeamFormation = false;
         while (!isOKForTeamFormation){
-            System.out.println("Proceed with team formation? (y/n): ");
+            System.out.print("Proceed with team formation? (y/n): ");
             String choice = sc.nextLine().trim().toLowerCase();
             if(choice.equals("y") || choice.equals("yes")){
                 isOKForTeamFormation = true;
@@ -582,11 +571,11 @@ public class TeamMate {
     private static void saveTeamSummaryToCSV(){
         boolean validSummaryChoice = false;
         while (!validSummaryChoice) {
-            System.out.println("Do you want to save teams summary in to a file? (y/n): ");
+            System.out.print("Do you want to save teams summary in to a file? (y/n): ");
             String response = sc.nextLine().trim().toLowerCase();
             if (response.equals("y") || response.equals("yes")) {
                 validSummaryChoice = true;
-                System.out.println("Enter a file path to save the teams summary: ");
+                System.out.print("Enter a file path to save the teams summary: ");
                 String filePath = sc.nextLine();
 
                 if (filePath.isEmpty()) {
