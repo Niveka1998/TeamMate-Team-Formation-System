@@ -15,7 +15,7 @@ public class Team {
 
     private int teamID;
     private String name;
-    private static ArrayList<Participant> members;
+    private ArrayList<Participant> members;
     private int maxSize;
 
     public Team(String name) {
@@ -121,7 +121,7 @@ public class Team {
     }
 
     //distribution methods
-    public static HashMap<String , Integer> getSportDistribution(){
+    public HashMap<String , Integer> getSportDistribution(){
         HashMap<String,Integer> sportCount = new HashMap<>(); //HashMap - stors key-value pairs. [Key-sport name, value - count]
         for(Participant p :members){
             String sport = p.getSport();
@@ -134,7 +134,7 @@ public class Team {
         return sportCount;
     }
 
-    public static HashMap<String, Integer> getPersonalityDistribution(){
+    public HashMap<String, Integer> getPersonalityDistribution(){
         HashMap<String,Integer> personalityCount = new HashMap<>();
         for(Participant p :members){
             String personality = p.getPersonalityType();
@@ -146,7 +146,7 @@ public class Team {
         return personalityCount;
     }
 
-    public static HashMap<String, Integer> getRoleDistribution() {
+    public HashMap<String, Integer> getRoleDistribution() {
         HashMap<String, Integer> roleCount = new HashMap<>();
         for (Participant p : members) {
             String role = p.getRole();
