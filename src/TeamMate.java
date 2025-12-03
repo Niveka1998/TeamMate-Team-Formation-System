@@ -24,40 +24,45 @@ public class TeamMate {
         System.out.println("WELCOME TO TEAMMATE :team formation system\n");
         boolean running = true;
         while (running){
-            System.out.println("\n"+"=".repeat(15)+"MAIN MENU"+"=".repeat(15));
-            System.out.println("  1. Manual Participant Registration");
-            System.out.println("  2. Load Participants from CSV");
-            System.out.println("  3. Form Teams");
-            System.out.println("  4. View Statistics");
-            System.out.println("  5. Save Data");
-            System.out.println("  6. Exit");
+            try{
+                System.out.println("\n"+"=".repeat(15)+"MAIN MENU"+"=".repeat(15));
+                System.out.println("  1. Manual Participant Registration");
+                System.out.println("  2. Load Participants from CSV");
+                System.out.println("  3. Form Teams");
+                System.out.println("  4. View Statistics");
+                System.out.println("  5. Save Data");
+                System.out.println("  6. Exit");
 
-            System.out.print("\nSelect an option: ");
+                System.out.print("\nSelect an option: ");
 
-            int choice = sc.nextInt();
-            switch (choice){
-                case 1:
-                    manualEntry();
-                    break;
-                case 2:
-                    csvEntry();
-                    break;
-                case 3:
-                    formTeams();
-                    break;
-                case 4:
-                    viewStatistics();
-                    break;
-                case 5:
-                    saveData();
-                    break;
-                case 6:
-                    running =false;
-                    System.out.println("Exiting. Good bye!\n");
-                    logger.info("=== TeamMate Application Ended ===");
-                    break;
+                int choice = sc.nextInt();
+                switch (choice){
+                    case 1:
+                        manualEntry();
+                        break;
+                    case 2:
+                        csvEntry();
+                        break;
+                    case 3:
+                        formTeams();
+                        break;
+                    case 4:
+                        viewStatistics();
+                        break;
+                    case 5:
+                        saveData();
+                        break;
+                    case 6:
+                        running =false;
+                        System.out.println("Exiting. Good bye!\n");
+                        logger.info("=== TeamMate Application Ended ===");
+                        break;
+                }
+            }catch (InputMismatchException ex){
+                System.out.println("Invalid input. Please enter a number.");
+                logger.warning("Invalid menu input detected.");
+                sc.nextLine();
             }
-
         }
     }
 
@@ -467,7 +472,7 @@ public class TeamMate {
         int originalParticipantCount = participants.size();
 
         TeamBuilder teamBuilder = new TeamBuilder(participants, teamSize);
-        formedTeams = teamBuilder.buildTeams();
+        formedTeams = teamBuilder.concurrentTeamBuilder();
 
         if(!formedTeams.isEmpty()){
             System.out.println("\n Successfully formed "+formedTeams.size()+"teams!\n");

@@ -45,7 +45,6 @@ public class Participant {
         return participantId;
     }
 
-
     public String getName() {
         return name;
     }
@@ -109,7 +108,7 @@ public class Participant {
 
         this.sport = sports[selectedSport - 1];
         logger.fine("Sport selected: " + this.sport + " for participant: " + this.name);
-        System.out.println("✓ Sport selected: " + this.sport);
+        System.out.println("Sport selected: " + this.sport);
     }
 
     public void chooseRole() {
@@ -152,7 +151,7 @@ public class Participant {
 
         this.role = roleNames[selectedRole - 1];
         logger.fine("Role selected: " + this.role + " for participant: " + this.name);
-        System.out.println("✓ Role selected: " + this.role);
+        System.out.println("Role selected: " + this.role);
     }
 
     @Override
