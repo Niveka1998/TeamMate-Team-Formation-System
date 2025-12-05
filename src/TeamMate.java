@@ -236,6 +236,11 @@ public class TeamMate {
 
             if(participantChoice.equals("y") || participantChoice.equals("yes")){
                 validChoice = true;
+
+                if(participants.isEmpty()){
+                    System.out.println("No participants to save.");
+                    continue;
+                }
                 System.out.println("Enter a file path to save registered participants: ");
 
                 String filePath = sc.nextLine().trim();
@@ -250,6 +255,8 @@ public class TeamMate {
                 boolean success = FileHandler.saveParticipant(filePath,participants);
                 if(!success){
                     System.out.println("Failed to save participants.");
+                } else {
+                    System.out.println("Participants saved successfully to: " + filePath);
                 }
             } else if (participantChoice.equals("n") || participantChoice.equals("no")) {
                 validChoice = true;
