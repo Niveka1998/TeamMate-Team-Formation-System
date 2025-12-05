@@ -20,7 +20,7 @@ public class FileHandler {
         BufferedReader br = null; //reading text line by line. instead of reading char by char.
         int lineNumber=0; //to tell user which line has problems, to skip header line
         try{
-            br = new BufferedReader(new FileReader(filePath)); //FileReader opens the file for READING
+            br = new BufferedReader(new FileReader(filePath)); //FileReader opens the file for READING -seq4: 1.1.1
             String line;
             while ((line = br.readLine()) != null) { //readLine() - reads next line from the file, store in line variable
                 lineNumber++;
@@ -29,13 +29,13 @@ public class FileHandler {
                     continue;
                 }
                 if(lineNumber == 1 || line.contains("ParticipantID") || line.contains("Name")){
-                    logger.fine("Skipping header line: " + line);
+                    logger.fine("Skipping header line: " + line); //seq4: 1.1.3
                     System.out.println("Skipping the header: "+line);
                     continue;
                 }
                 //parsing file
                 try{
-                    Participant p =parseParticipantLine(line, lineNumber);
+                    Participant p =parseParticipantLine(line, lineNumber); //seq4: 1.1.4
                     if(p!=null){
                         participants.add(p);
                         logger.fine("Parsed participant: " + p.getName() + " (ID: " + p.getParticipantId() + ")");
@@ -70,7 +70,7 @@ public class FileHandler {
                 }
             }
         }
-        return participants;
+        return participants; //seq4: 1.1.11
     }
 
     //helper methods
@@ -92,13 +92,13 @@ public class FileHandler {
             int personalityScore = Integer.parseInt(data[6].trim());
 
 
-            if(participantId.isEmpty() || name.isEmpty()){ //can't create participant without these
+            if(participantId.isEmpty() || name.isEmpty()){ //can't create participant without these -seq4: 1.1.5
                 throw new IllegalArgumentException("ParticipantID and name cannot be empty");
             }
-            if(skill <1 || skill>10){
+            if(skill <1 || skill>10){ //seq4: 1.1.6
                 throw new IllegalArgumentException("Skill must be between 1 nad 10 (found: "+skill+")");
             }
-            if(personalityScore<20 || personalityScore>100){
+            if(personalityScore<20 || personalityScore>100){ //seq4: 1.1.7
                 throw new IllegalArgumentException("Personality score must be between 50 and 100 (found:"+personalityScore+")");
             }
             String personalityType;
@@ -108,14 +108,14 @@ public class FileHandler {
                 personalityType = classifier.classifyPersonality(personalityScore);
                 logger.fine("Classified personality for " + name + ": " + personalityType);
             }
-            if(!isValidPersonalityType(personalityType)){
+            if(!isValidPersonalityType(personalityType)){ //seq4: 1.1.8
                 throw new IllegalArgumentException("Invalid personality: "+personalityType);
             }
-            if(!isValidRole(role)){
+            if(!isValidRole(role)){ //seq4: 1.1.9
                 logger.warning("Unusual role '" + role + "' at line " + lineNumber);
                 System.out.println("Unusual role "+role+" in line "+lineNumber); //less strict
             }
-            if(!isValidSport(sport)){
+            if(!isValidSport(sport)){ //seq4: 1.1.10
                 logger.warning("Unusual sport '" + sport + "' at line " + lineNumber);
                 System.out.println("Unusual sport "+sport+" in line "+lineNumber);
             }
@@ -161,15 +161,15 @@ public class FileHandler {
         }
         BufferedWriter bw = null; //write in chunks instead of one char at a time
         try {
-            File file = new File(filePath); //create a File object
-            bw = new BufferedWriter(new FileWriter(file, true)); //FileWriter overwrites the content [dlt old content]. (file, true) -appends
-            bw.write("TeamID, TeamName, ParticipantID, ParticipantName, Email, Sport, Skill, Role, PersonalityScore, PersonalityType");
+            File file = new File(filePath); //create a File object -seq7 : 4.5.1
+            bw = new BufferedWriter(new FileWriter(file, true)); //FileWriter overwrites the content [dlt old content]. (file, true) -appends -seq7: 4.5.2
+            bw.write("TeamID, TeamName, ParticipantID, ParticipantName, Email, Sport, Skill, Role, PersonalityScore, PersonalityType"); //seq7 : 4.5.3
             bw.newLine();// moves to next line
             int totalParticipants = 0;
             for(Team team : teams) {
                 logger.fine("Writing team: " + team.getName() + " with " + team.getMemberCount() + " members");
 
-                for (Participant p : team.getMembers()) {
+                for (Participant p : team.getMembers()) { //seq7: 4.5.4
                     bw.write(String.format("%d,%s,%s,%s,%s,%s,%d,%s,%d,%s",
                             team.getTeamID(),
                             escapeCsv(team.getName()),
@@ -186,12 +186,12 @@ public class FileHandler {
                     totalParticipants++;
                 }
             }
-            bw.flush(); //forces buffered data to be written to disc [BufferedWriter stores data in memory temporarily]
+            bw.flush(); //seq7: 4.5.5 //forces buffered data to be written to disc [BufferedWriter stores data in memory temporarily]
             // flush() -ensures everything is actually written to file [if the program crashes, data is not lost]
             logger.info("Formed teams saved successfully to: " + file.getAbsolutePath());
             logger.info("Teams: " + teams.size() + " | Participants: " + totalParticipants);
 
-            System.out.println("\n Formed teams saved successfully to: "+file.getAbsolutePath()); //gets full path
+            System.out.println("\n Formed teams saved successfully to: "+file.getAbsolutePath()); //gets full path- seq7 : 4.5.7
             System.out.println("Teams: "+teams.size()+ " |Participants: "+totalParticipants);
             return true;
         }catch (IOException ex){
@@ -202,7 +202,7 @@ public class FileHandler {
         }finally{
             if(bw != null){
                 try{ //closing can throw IOException
-                    bw.close();
+                    bw.close(); //seq7: 4.5.6
                 }catch (IOException ex){
                     logger.warning("Error closing file: " + ex.getMessage());
                     System.err.println("Error closing file: "+ex.getMessage());
@@ -230,8 +230,8 @@ public class FileHandler {
         }
         BufferedWriter bw = null;
         try {
-            File file = new File(filePath);
-            bw = new BufferedWriter(new FileWriter(file));
+            File file = new File(filePath); //seq8: 4.4.1
+            bw = new BufferedWriter(new FileWriter(file)); //seq8 : 4.4.2
             bw.write("=".repeat(60));
             bw.newLine();
             bw.write("TEAM FORMATION SUMMARY");
@@ -245,40 +245,40 @@ public class FileHandler {
             for(Team team: teams){
                 bw.write("=".repeat(60));
                 bw.newLine();
-                bw.write("Team: "+team.getName()+" (ID: "+team.getTeamID()+")");
+                bw.write("Team: "+team.getName()+" (ID: "+team.getTeamID()+")"); //seq8: 4.4.3, 4.4.5
                 bw.newLine();
-                bw.write("Members: "+team.getMemberCount());
+                bw.write("Members: "+team.getMemberCount()); //seq8: 4.4.4
                 bw.newLine();
-                bw.write("Average skill: "+String.format("%.2f", team.getAverageSkill()));
+                bw.write("Average skill: "+String.format("%.2f", team.getAverageSkill())); //seq8: 4.4.6
                 bw.newLine();
-                bw.write("Balanced: "+team.getBalancedScore());
+                bw.write("Balanced: "+team.getBalancedScore()); //seq8: 4.4.7
                 bw.newLine();
                 bw.newLine();
 
-                bw.write("Sport Distribution: " + team.getSportDistribution());
+                bw.write("Sport Distribution: " + team.getSportDistribution()); //seq8: 4.4.8
                 bw.newLine();
-                bw.write("Role Distribution:  " + team.getRoleDistribution());
+                bw.write("Role Distribution:  " + team.getRoleDistribution()); //seq8: 4.4.9
                 bw.newLine();
-                bw.write("Personality Mix:    " + team.getPersonalityDistribution());
+                bw.write("Personality Mix:    " + team.getPersonalityDistribution()); //seq8: 4.4.10
                 bw.newLine();
                 bw.newLine();
 
                 bw.write("Team Members:");
                 bw.newLine();
-                for (Participant p : team.getMembers()) {
-                    bw.write(String.format("  • %-20s | %-10s | %-12s | %-15s | Skill: %d",
-                            p.getName(),
-                            p.getPersonalityType(),
-                            p.getSport(),
-                            p.getRole(),
-                            p.getSkill()));
+                for (Participant p : team.getMembers()) { //seq8: 4.4.11
+                    bw.write(String.format("  • %-20s | %-10s | %-12s | %-15s | Skill: %d", //seq8: 4.4.12
+                            p.getName(), //seq8: 4.4.12.1
+                            p.getPersonalityType(), //seq8: 4.4.12.2
+                            p.getSport(), //seq8: 4.4.12.3
+                            p.getRole(), //seq8: 4.4.12.4
+                            p.getSkill())); //seq8: 4.4.12.5
                     bw.newLine();
                 }
 
                 bw.newLine();
             }
             bw.write("=".repeat(60));
-            bw.flush();
+            bw.flush(); //seq8: 1.1.14
             logger.info("Team summary saved successfully to: " + file.getAbsolutePath());
             System.out.println("Team summary saved to: "+file.getAbsolutePath());
             return true;
@@ -289,7 +289,7 @@ public class FileHandler {
         }finally{
             if(bw != null){
                 try{
-                    bw.close();
+                    bw.close(); //seq8: 4.4.15
                 }catch (IOException ex){
                     logger.warning("Error closing file: " + ex.getMessage());
                     System.err.println("Error closing file: "+ex.getMessage());

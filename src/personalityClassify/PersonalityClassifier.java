@@ -11,7 +11,7 @@ public class PersonalityClassifier {
     public static final String BALANCED = "Balanced";
     public static final String THINKER = "Thinker";
 
-    public String classifyPersonality(int score) {
+    public String classifyPersonality(int score) { //seq2 : 5
         logger.fine("Classifying personality for score: " + score);
         if (score < 20 || score > 100) {
             logger.warning("Invalid personality score attempted: " + score);
@@ -29,7 +29,7 @@ public class PersonalityClassifier {
         } else {
             result = THINKER;
         }
-        logger.info("Personality classified: " + result + " (score: " + score + ")");
+        logger.info("Personality classified: " + result + " (score: " + score + ")"); //seq2: 6
         return result;
 
     }

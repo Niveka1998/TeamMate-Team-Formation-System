@@ -30,17 +30,17 @@ public class TeamBuilder {
 
     //to build teams concurrently
     public List<Team> concurrentTeamBuilder(){
-        if(participants.isEmpty()){
+        if(participants.isEmpty()){ //seq6: 3
             System.out.println("There are no participants to build teams!");
             return formedTeams;
         }
-        if(participants.size() < teamSize){
+        if(participants.size() < teamSize){ //seq6: 5
             System.out.println("Participants are not enough to make a team!");
         }
-        findAverageSkill();
-        int totalTeamsNeeded = participants.size()/teamSize;
+        findAverageSkill(); //seq6: 6
+        int totalTeamsNeeded = participants.size()/teamSize; //seq6: 8
         System.out.println("=".repeat(60)); // a line of ==
-        System.out.println("Starting team formation process");
+        System.out.println("Starting team formation process"); //seq6: 7
         System.out.println("Total participants: "+participants.size());
         System.out.println("Team size: "+teamSize);
         System.out.println("Total teams needed: "+totalTeamsNeeded);
@@ -49,7 +49,7 @@ public class TeamBuilder {
         System.out.println("=".repeat(60));
 
         //calculate number of threads
-        int numOfThreads = Math.min(totalTeamsNeeded, Runtime.getRuntime().availableProcessors());
+        int numOfThreads = Math.min(totalTeamsNeeded, Runtime.getRuntime().availableProcessors()); //seq6: 9
         //Runtime.getRuntime - gets info about this computer
         //.availableProcessors() - how many CPU cores
         //Math.min - takes the smaller of totalTeamsNeeded and CPU cores amount.
@@ -59,7 +59,7 @@ public class TeamBuilder {
         System.out.println("=".repeat(60));
 
         //create the thread pool
-        ExecutorService executorService = Executors.newFixedThreadPool(numOfThreads);
+        ExecutorService executorService = Executors.newFixedThreadPool(numOfThreads); //seq6: 10
         //instead of creating threads manually, one by one, create a pool of threads and give them tasks, they execute them.
 
         //create a list to store Future objects
@@ -70,9 +70,9 @@ public class TeamBuilder {
             final int teamNumber = i+1; //final bcz variable's using inside an inner class. [Java requirement]
             Future<Team> future = executorService.submit(new Callable<Team>(){ //Callable<Team> - create an anonymous inner class
                 @Override
-                public Team call(){
+                public Team call(){ //seq6: 11.1
                     System.out.println("Thread "+Thread.currentThread().getName()+" is forming team "+teamNumber);
-                    return singleTeamCreation(teamNumber);
+                    return singleTeamCreation(teamNumber); //seq6: 11.2
                 }
             });
             futures.add(future);
@@ -95,7 +95,7 @@ public class TeamBuilder {
         }
 
         //shutting down the thread pool
-        executorService.shutdown(); //tells the executor : don't accept any new tasks [running tasks will continue and finish]
+        executorService.shutdown(); //tells the executor : don't accept any new tasks [running tasks will continue and finish] -seq6: 11.6.1
         try{
             if(!executorService.awaitTermination(60, TimeUnit.SECONDS)){ //waits for 60 seconds for all threads to finish. return true or false according to finish statement
                 executorService.shutdownNow(); //forcefully stops all running threads [interrupt them]
@@ -107,7 +107,7 @@ public class TeamBuilder {
         }
 
         System.out.println("\n Team formation completed. Formed "+formedTeams.size()+ " teams\n");
-        return new ArrayList<>(formedTeams);
+        return new ArrayList<>(formedTeams); //seq6: 11.6.2
     }
 
     private void findAverageSkill(){
@@ -122,9 +122,10 @@ public class TeamBuilder {
             }
         }
         avgSkill = sum/participants.size();
+        System.out.println(avgSkill);
     }
     private Team singleTeamCreation(int teamNumber){
-        Team team = new Team("Team: "+teamNumber, teamSize);
+        Team team = new Team("Team: "+teamNumber, teamSize); //seq6: 11.2.1
         List<Participant> selectedMembers = new ArrayList<>(); //to select participants one by one
         try{
             synchronized (participantLock){ //sync bcz multiple threads are forming teams at the same time
@@ -133,19 +134,19 @@ public class TeamBuilder {
                             participants.size() + " left, need " + teamSize + ")");
                     return null;
                 }
-                Participant leader = selectByPersonality("Leader", selectedMembers);
+                Participant leader = selectByPersonality("Leader", selectedMembers); //seq6: 11.2.2
                 if(leader == null){
-                    System.out.println("Team "+teamNumber+ ": No leader available.");
+                    System.out.println("Team "+teamNumber+ ": No leader available."); //seq6: 11.3
                     return null;
                 }
-                selectedMembers.add(leader);
+                selectedMembers.add(leader); //seq6: 11.2.3
 
                 int thinkersNeeded = (teamSize >=5) ? 2 :1;
                 int thinkersAdded = 0;
                 for(int i=0; i<thinkersNeeded; i++){
-                    Participant thinker = selectBestMatch(selectedMembers, "Thinker");
+                    Participant thinker = selectBestMatch(selectedMembers, "Thinker"); //seq6: 11.3.1
                     if(thinker != null){
-                        selectedMembers.add(thinker);
+                        selectedMembers.add(thinker); //seq6: 11.3.2
                         thinkersAdded++;
                     }else{
                         if(thinkersAdded ==0){
@@ -159,32 +160,32 @@ public class TeamBuilder {
 
                 int remainingSlots = teamSize - selectedMembers.size();
                 for(int i=0; i<remainingSlots; i++){
-                    Participant balanced = selectBestMatch(selectedMembers,"Balanced");
+                    Participant balanced = selectBestMatch(selectedMembers,"Balanced"); //seq6: 11.3.3
                     if(balanced ==null){
                         balanced = selectBestMatch(selectedMembers, null);
                     }
                     if(balanced != null){
-                        selectedMembers.add(balanced);
+                        selectedMembers.add(balanced); //seq6: 11.3.4
                     }else {
                         System.out.println("Team " + teamNumber + ": Cannot fill slot " + (selectedMembers.size() + 1) + "/" + teamSize);
                         return null;
                     }
                 }
 
-                if(!validateTeam(selectedMembers, teamNumber)){
-                    System.out.println("Team "+teamNumber+": Failed validation checks");
+                if(!validateTeam(selectedMembers, teamNumber)){ //seq6: 11.4
+                    System.out.println("Team "+teamNumber+": Failed validation checks"); //
                     return null;
                 }
 
                 //if team is valid, remove selected members from available pool
-                participants.removeAll(selectedMembers); // they can't be selected for other teams
+                participants.removeAll(selectedMembers); // they can't be selected for other teams -seq6: 11.3.6
 
             }
             for(Participant p: selectedMembers){
-                team.addMember(p);
+                team.addMember(p); //seq6: 11.5
             }
 
-            return team;
+            return team; //seq6: 11.6
 
         }catch (Exception ex){
             System.err.println("An exception thrown while forming Team "+teamNumber+": "+ex.getMessage());

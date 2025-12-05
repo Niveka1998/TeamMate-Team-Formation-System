@@ -82,7 +82,7 @@ public class Participant {
         Scanner input = new Scanner(System.in);
         String[] sports = {"Valorant", "Dota 2", "FIFA", "Basketball", "Badminton", "Chess", "CS:GO"};
 
-        System.out.println("\n=== SELECT YOUR INTERESTED SPORT TYPE ==="); //5.2
+        System.out.println("\n=== SELECT YOUR INTERESTED SPORT TYPE ==="); //seq1 : 2.7.1.2.20
         for (int i = 0; i < sports.length; i++) {
             System.out.println((i + 1) + ". " + sports[i]);
         }
@@ -93,7 +93,7 @@ public class Participant {
         while (!isValid) {
             System.out.print("Enter the number of your sport (1-" + sports.length + "): ");
             try {
-                selectedSport = input.nextInt(); //6
+                selectedSport = input.nextInt(); //seq1 : 3
                 if (selectedSport >= 1 && selectedSport <= sports.length) {
                     isValid = true;
                 } else {
@@ -125,7 +125,7 @@ public class Participant {
                 "Coordinator - Communication lead. Keeps the team informed and organized in real time."
         };
 
-        System.out.println("\n=== SELECT YOUR PREFERRED ROLE ==="); //4.4.4.7
+        System.out.println("\n=== SELECT YOUR PREFERRED ROLE ==="); //seq1 : 2.7.1.2.17
         for (int i = 0; i < roleDescriptions.length; i++) {
             System.out.println((i + 1) + ". " + roleDescriptions[i]);
         }
@@ -136,7 +136,7 @@ public class Participant {
         while (!isValid) {
             System.out.print("Enter the number of your role (1-5): ");
             try {
-                selectedRole = input.nextInt(); //5
+                selectedRole = input.nextInt(); //seq1 : 2.7.1.2.18
                 if (selectedRole >= 1 && selectedRole <= roleNames.length) {
                     isValid = true;
                 } else {

@@ -32,9 +32,9 @@ public class PersonalitySurvey {
 
             while (!isValid) {
                 System.out.println(questions[i]);
-                System.out.print("Enter your answer (1-5): ");
+                System.out.print("Enter your answer (1-5): ");//seq2 : 2
                 try {
-                    answer = input.nextInt();
+                    answer = input.nextInt(); //seq2 : 3
                     if (answer >= 1 && answer <= 5) {
                         isValid = true;
                         totalScore += answer;
@@ -52,7 +52,7 @@ public class PersonalitySurvey {
             System.out.println();
         }
 
-        int calculatedScore = totalScore * 4;
+        int calculatedScore = totalScore * 4; //seq2 : 4
         System.out.println("Raw Score: " + totalScore + "/25");
         System.out.println("Scaled Score: " + calculatedScore + "/100");
 
@@ -178,7 +178,7 @@ public class PersonalitySurvey {
         System.out.println("=".repeat(60)+"\n");
         logger.info("Survey processing complete - Valid: " + allValidated.size() +
                 ", Rejected: " + rejected);
-        return allValidated;
+        return allValidated; //seq2: 15.1, seq4: 1.3
     }
 
 }
