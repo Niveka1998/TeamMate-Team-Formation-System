@@ -104,8 +104,7 @@ public class PersonalitySurvey {
                             //check score range
                             if (p.getPersonalityScore() < 20 || p.getPersonalityScore() > 100) {
                                 logger.warning("Thread " + Thread.currentThread().getName() +
-                                        ": Invalid score for " + p.getName() + ": " +
-                                        p.getPersonalityScore());
+                                        ": Invalid score for " + p.getName() + ": " + p.getPersonalityScore());
                                 System.out.println("Thread " + Thread.currentThread().getName() +
                                         ": Invalid score for " + p.getName() + ": " + p.getPersonalityScore());
                                 continue; // Skip invalid participant

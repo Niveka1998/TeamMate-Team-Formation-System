@@ -21,7 +21,7 @@ public class TeamMate {
         new File("logs").mkdirs();
         logger.info("=== TeamMate Application Started ===");
 
-        System.out.println("WELCOME TO TEAMMATE :team formation system\n");
+        System.out.println("WELCOME TO TEAMMATE :team formation system\n"); //1 - sequence diagram for Provide role, sport and skill information and upload survey data.
         boolean running = true;
         while (running){
             try{
@@ -38,10 +38,10 @@ public class TeamMate {
                 int choice = sc.nextInt();
                 switch (choice){
                     case 1:
-                        manualEntry();
+                        manualEntry(); //2 (Provide role, sport and skill information, submit survey data)
                         break;
                     case 2:
-                        csvEntry();
+                        csvEntry(); //1 (upload and validate csv data)
                         break;
                     case 3:
                         formTeams();
@@ -88,17 +88,17 @@ public class TeamMate {
                 //validation ID [duplicates check]
                 String id;
                 while (true){
-                    System.out.print("Enter your ID: ");
-                    id = sc.nextLine().trim();
-                    if(id.isEmpty()){
-                        System.out.println("ID cannot be empty.");
+                    System.out.print("Enter your ID: "); //2.1
+                    id = sc.nextLine().trim(); //3
+                    if(id.isEmpty()){ //3.1
+                        System.out.println("ID cannot be empty.");// 3.2
                         continue;
                     }
                     boolean isDuplicate = false;
                     //check both existing and newly registered participants
                     for(Participant existing : participants){
-                        if(existing.getParticipantId().equalsIgnoreCase(id)){
-                            System.out.println("Participant with ID "+id+" already exists. Enter a different ID");
+                        if(existing.getParticipantId().equalsIgnoreCase(id)){ //3.3
+                            System.out.println("Participant with ID "+id+" already exists. Enter a different ID"); //3.5
                             logger.warning("Duplicate ID attempted: " + id);
                             isDuplicate = true;
                             break;
@@ -106,8 +106,8 @@ public class TeamMate {
                     }
                     if(!isDuplicate){
                         for(Participant newParticipant : newParticipants){
-                            if(newParticipant.getParticipantId().equalsIgnoreCase(id)){
-                                System.out.println("ID "+id+" already used in this session. Enter a different one.");
+                            if(newParticipant.getParticipantId().equalsIgnoreCase(id)){ //3.5.1
+                                System.out.println("ID "+id+" already used in this session. Enter a different one."); //3.5.1.1.1
                                 isDuplicate = true;
                                 break;
                             }
@@ -118,21 +118,21 @@ public class TeamMate {
                     }
                 }
 
-                System.out.print("Enter your name: ");
-                String name = sc.nextLine();
+                System.out.print("Enter your name: "); //3.5.1.2.1
+                String name = sc.nextLine(); //4
 
-                if(name.isEmpty()){
-                    System.out.println("Name cannot be empty. Using default.");
+                if(name.isEmpty()){ //4.1
+                    System.out.println("Name cannot be empty. Using default."); //4.2
                     name = "Participant_"+id;
                 }
                 //validating email
                 String email;
                 while (true){
-                    System.out.print("Enter your email: ");
-                    email = sc.nextLine();
+                    System.out.print("Enter your email: "); //4.3
+                    email = sc.nextLine(); //4.4
                     boolean isValidEmail = email.matches("^[a-zA-Z0-9_+&*-]+(?:\\.[a-zA-Z0-9_+&*-]+)*@(?:[a-zA-Z0-9-]+\\.)+[a-zA-Z]{2,}$");
-                    if(!isValidEmail){
-                        System.out.println("Invalid email. Enter again.");
+                    if(!isValidEmail){ //4.4.1
+                        System.out.println("Invalid email. Enter again."); //4.4.2
                         logger.warning("Invalid email format: " + email);
                         continue;
                     }
@@ -142,31 +142,34 @@ public class TeamMate {
                 //validating skill
                 int skill;
                 while (true){
-                    System.out.print("Enter your skill level (1-10): ");
-                    if(!sc.hasNextInt()){
-                        System.out.println("Invalid input. Enter a number between 1 and 10");
+                    System.out.print("Enter your skill level (1-10): "); //4.4.3
+                    if(!sc.hasNextInt()){ //4.4.4.1
+                        System.out.println("Invalid input. Enter a number between 1 and 10"); //4.4.4.2
                         logger.warning("Non-numeric skill input");
                         sc.next();
                         continue;
                     }
-                    skill = sc.nextInt();
-                    if(skill<1 || skill>10){
-                        System.out.println("Skill level must be between 1 and 10. Enter again");
+                    skill = sc.nextInt(); //4.4.4.3
+                    if(skill<1 || skill>10){ //4.4.4.4
+                        System.out.println("Skill level must be between 1 and 10. Enter again"); //4.4.4.5
                         logger.warning("Skill out of range: " + skill);
                         continue;
                     }
                     break;
                 }
-                sc.nextLine();
 
-                int score = personalitySurvey.conductSurvey(sc);
+                Participant p = new Participant(id,name,email,skill);
+                p.chooseRole(); //4.4.4.6
+                sc.nextLine();
+                p.chooseSport();//5.1
+
+                int score = personalitySurvey.conductSurvey(sc); //6.1, 1-(submit survey data)
+                p.setPersonalityScore(score);
+                sc.nextLine();
                 String type = classifier.classifyPersonality(score);
                 System.out.println("Personality Type: "+type);
 
-                Participant p = new Participant(id,name,email,skill,score,type);
-                p.chooseRole();
-                sc.nextLine();
-                p.chooseSport();
+
 
                 System.out.println("\n Participant Registered:");
                 System.out.println("  ID: " + id);
@@ -503,7 +506,6 @@ public class TeamMate {
         System.out.println("Process complete. Existing...");
     }
 
-
     private static void saveData(){
         logger.info("User selected: Save data");
         System.out.println("=== Save data ===");
@@ -521,11 +523,11 @@ public class TeamMate {
                     saveTeamsToCSV();
                     break;
                 case 2:
-                    saveTeamSummaryToCSV();
+                    saveTeamSummaryToTXT();
                     break;
                 case 3:
                     saveTeamsToCSV();
-                    saveTeamSummaryToCSV();
+                    saveTeamSummaryToTXT();
                     break;
                 case 4:
                     return;
@@ -573,7 +575,7 @@ public class TeamMate {
         }
     }
 
-    private static void saveTeamSummaryToCSV(){
+    private static void saveTeamSummaryToTXT(){
         boolean validSummaryChoice = false;
         while (!validSummaryChoice) {
             System.out.print("Do you want to save teams summary in to a file? (y/n): ");
@@ -603,7 +605,6 @@ public class TeamMate {
             }
         }
     }
-
 
     private static void viewStatistics(){
         logger.info("User selected: View statistics");
@@ -650,6 +651,7 @@ public class TeamMate {
 
         }
     }
+
     private static void displayTeamDetails(List<Team> teams) {
         for (Team team : teams) {
             System.out.println("━".repeat(60));

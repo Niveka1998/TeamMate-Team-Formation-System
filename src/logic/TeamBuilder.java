@@ -125,7 +125,7 @@ public class TeamBuilder {
     }
     private Team singleTeamCreation(int teamNumber){
         Team team = new Team("Team: "+teamNumber, teamSize);
-        List<Participant> selectedMembers = new ArrayList<>(); //to select participant one by one
+        List<Participant> selectedMembers = new ArrayList<>(); //to select participants one by one
         try{
             synchronized (participantLock){ //sync bcz multiple threads are forming teams at the same time
                 if(participants.size()<teamSize){

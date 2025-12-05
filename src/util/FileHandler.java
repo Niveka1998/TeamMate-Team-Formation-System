@@ -186,7 +186,7 @@ public class FileHandler {
                     totalParticipants++;
                 }
             }
-            bw.flush(); //forces buffered data to be written to dist [BufferedWriter stores data in memory temporarily]
+            bw.flush(); //forces buffered data to be written to disc [BufferedWriter stores data in memory temporarily]
             // flush() -ensures everything is actually written to file [if the program crashes, data is not lost]
             logger.info("Formed teams saved successfully to: " + file.getAbsolutePath());
             logger.info("Teams: " + teams.size() + " | Participants: " + totalParticipants);

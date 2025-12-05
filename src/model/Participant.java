@@ -29,14 +29,11 @@ public class Participant {
         this.personalityType = personalityType;
     }
 
-    public Participant(String participantId, String name, String email, int skill,
-                       int personalityScore, String personalityType) {
-        this.participantId = participantId;
+    public Participant(String id, String name, String email, int skill) {
+        this.participantId = id;
         this.name = name;
         this.email = email;
         this.skill = skill;
-        this.personalityScore = personalityScore;
-        this.personalityType = personalityType;
         this.sport = "";
         this.role = "";
     }
@@ -77,11 +74,15 @@ public class Participant {
         this.personalityType = personalityType;
     }
 
+    public void setPersonalityScore(int personalityScore) {
+        this.personalityScore = personalityScore;
+    }
+
     public void chooseSport() {
         Scanner input = new Scanner(System.in);
         String[] sports = {"Valorant", "Dota 2", "FIFA", "Basketball", "Badminton", "Chess", "CS:GO"};
 
-        System.out.println("\n=== SELECT YOUR INTERESTED SPORT TYPE ===");
+        System.out.println("\n=== SELECT YOUR INTERESTED SPORT TYPE ==="); //5.2
         for (int i = 0; i < sports.length; i++) {
             System.out.println((i + 1) + ". " + sports[i]);
         }
@@ -92,7 +93,7 @@ public class Participant {
         while (!isValid) {
             System.out.print("Enter the number of your sport (1-" + sports.length + "): ");
             try {
-                selectedSport = input.nextInt();
+                selectedSport = input.nextInt(); //6
                 if (selectedSport >= 1 && selectedSport <= sports.length) {
                     isValid = true;
                 } else {
@@ -124,7 +125,7 @@ public class Participant {
                 "Coordinator - Communication lead. Keeps the team informed and organized in real time."
         };
 
-        System.out.println("\n=== SELECT YOUR PREFERRED ROLE ===");
+        System.out.println("\n=== SELECT YOUR PREFERRED ROLE ==="); //4.4.4.7
         for (int i = 0; i < roleDescriptions.length; i++) {
             System.out.println((i + 1) + ". " + roleDescriptions[i]);
         }
@@ -135,7 +136,7 @@ public class Participant {
         while (!isValid) {
             System.out.print("Enter the number of your role (1-5): ");
             try {
-                selectedRole = input.nextInt();
+                selectedRole = input.nextInt(); //5
                 if (selectedRole >= 1 && selectedRole <= roleNames.length) {
                     isValid = true;
                 } else {
